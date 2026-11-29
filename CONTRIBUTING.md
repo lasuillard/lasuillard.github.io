@@ -1,12 +1,12 @@
-# 👥 Development guide
+# Development guide
 
 This project is public but does not accept any pull requests, as it is a personal tech blog. This document describes how to develop and deploy the project.
 
-## 🏗️ Project overview
+## Project overview
 
 This project is a personal tech blog built with [SvelteKit](https://kit.svelte.dev/) and hosted on GitHub Pages as a static website.
 
-### 🛠️ Tech stack
+### Tech stack
 
 This project uses the following tech stack:
 
@@ -18,7 +18,7 @@ This project uses the following tech stack:
 - [Vitest](https://vitest.dev/) and [Playwright](https://playwright.dev/)
 - Deployed on [GitHub Pages](https://pages.github.com/) as a static website
 
-### 📂 Key directory structure
+### Key directory structure
 
 - `e2e/`: End-to-end tests using Playwright
 - `src/`: Source code
@@ -32,7 +32,7 @@ This project uses the following tech stack:
 - `Justfile`: Quick commands for development
 - `package.json`: Project dependencies and configuration
 
-## 🔧 Setting up the development environment
+## Setting up the development environment
 
 This repository uses [Nix Flakes](https://nix.dev/concepts/flakes.html) to manage tools. The following tools will be automatically installed. You must have `nix` installed first:
 
@@ -45,10 +45,10 @@ Run `nix develop` to start the development environment, then run `just install` 
 
 If you prefer a Dev Container, configuration is provided ([devcontainer.json](./.devcontainer/devcontainer.json)) with Nix included.
 
-## ✅ Verifying changes
+## Verifying changes
 
 Before you push your code, verify that it follows the project's coding standards. Run `just ci` to run all checks, or rely on the `pre-commit` hooks.
 
-## 🚀 Deploying the application
+## Deploying the application
 
 The application is deployed to GitHub Pages when you push to the `main` branch.
