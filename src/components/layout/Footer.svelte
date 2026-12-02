@@ -15,12 +15,12 @@
         <p class=" text-sm leading-6 font-light md:text-base md:leading-8">
           © 2023 Yuchan Lee. All rights reserved.<br />
           Made with
-          <a href="https://kit.svelte.dev/" target="_blank" class="link"
-            >SvelteKit</a
-          >, hosted on
-          <a href="https://pages.github.com/" target="_blank" class="link"
-            >GitHub Pages</a
-          >.
+          <a href="https://kit.svelte.dev/" target="_blank" class="link">
+            SvelteKit
+          </a>, hosted on
+          <a href="https://pages.github.com/" target="_blank" class="link">
+            GitHub Pages
+          </a>.
         </p>
       </aside>
       <nav class="mx-auto place-self-end pb-1 md:place-self-center">
