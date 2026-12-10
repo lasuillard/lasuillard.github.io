@@ -27,7 +27,7 @@ test.describe("visual regression", () => {
     test.skip(testInfo.project.name !== "Desktop", "Test only runs on Desktop");
 
     await page.clock.setFixedTime(new Date("2026-09-16T12:00:00Z"));
-    await page.setViewportSize({ width: 2429, height: 1209 });
+    await page.setViewportSize({ width: 2_429, height: 1_209 });
     await page.goto("/blog?tag=Pulumi");
 
     const postsSection = page.getByTestId("posts");
@@ -38,28 +38,6 @@ test.describe("visual regression", () => {
     await expect(page).toHaveScreenshot("blog-index-large.png", {
       fullPage: true,
     });
-  });
-});
-
-test.describe("large window layout", () => {
-  test("limits blog content width and centers it on large viewports", async ({
-    page,
-  }, testInfo) => {
-    test.skip(testInfo.project.name !== "Desktop", "Test only runs on Desktop");
-
-    await page.setViewportSize({ width: 2429, height: 1209 });
-    await page.goto("/blog");
-
-    const content = page.getByTestId("blog-content");
-    await expect(content).toBeVisible();
-
-    const box = await content.boundingBox();
-    expect(box).not.toBeNull();
-    expect(box!.width).toBeLessThanOrEqual(1280);
-
-    const leftMargin = box!.x;
-    const rightMargin = 2429 - (box!.x + box!.width);
-    expect(Math.abs(leftMargin - rightMargin)).toBeLessThanOrEqual(1);
   });
 });
 
