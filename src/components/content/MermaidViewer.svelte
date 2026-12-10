@@ -1,14 +1,14 @@
 <script lang="ts">
-  import ArrowPathIcon from "#components/icon/ArrowPath.svelte";
-  import ArrowsPointingOutIcon from "#components/icon/ArrowsPointingOut.svelte";
-  import ChevronDownIcon from "#components/icon/ChevronDown.svelte";
-  import ChevronLeftIcon from "#components/icon/ChevronLeft.svelte";
-  import ChevronRightIcon from "#components/icon/ChevronRight.svelte";
-  import ChevronUpIcon from "#components/icon/ChevronUp.svelte";
-  import MagnifyingGlassMinusIcon from "#components/icon/MagnifyingGlassMinus.svelte";
-  import MagnifyingGlassPlusIcon from "#components/icon/MagnifyingGlassPlus.svelte";
   import { renderMermaid } from "#lib/client/mermaid.js";
   import { themeStore } from "#lib/stores/theme.svelte.js";
+  import ArrowPath from "svelte-heros-v2/ArrowPath.svelte";
+  import ArrowsPointingOut from "svelte-heros-v2/ArrowsPointingOut.svelte";
+  import ChevronDown from "svelte-heros-v2/ChevronDown.svelte";
+  import ChevronLeft from "svelte-heros-v2/ChevronLeft.svelte";
+  import ChevronRight from "svelte-heros-v2/ChevronRight.svelte";
+  import ChevronUp from "svelte-heros-v2/ChevronUp.svelte";
+  import MagnifyingGlassMinus from "svelte-heros-v2/MagnifyingGlassMinus.svelte";
+  import MagnifyingGlassPlus from "svelte-heros-v2/MagnifyingGlassPlus.svelte";
   import {
     MermaidViewportController,
     type WheelModifier,
@@ -110,7 +110,7 @@
         title="크게 보기"
         onclick={() => (isModalOpen = true)}
       >
-        <ArrowsPointingOutIcon class="h-4 w-4" />
+        <ArrowsPointingOut class="h-4 w-4" />
       </button>
     {:else}
       <div></div>
@@ -122,7 +122,7 @@
       title="위로 이동"
       onclick={controller.panUp}
     >
-      <ChevronUpIcon class="h-4 w-4" />
+      <ChevronUp class="h-4 w-4" />
     </button>
     <button
       type="button"
@@ -131,7 +131,7 @@
       title="확대"
       onclick={controller.zoomIn}
     >
-      <MagnifyingGlassPlusIcon class="h-4 w-4" />
+      <MagnifyingGlassPlus class="h-4 w-4" />
     </button>
 
     <button
@@ -141,7 +141,7 @@
       title="왼쪽으로 이동"
       onclick={controller.panLeft}
     >
-      <ChevronLeftIcon class="h-4 w-4" />
+      <ChevronLeft class="h-4 w-4" />
     </button>
     <button
       type="button"
@@ -150,7 +150,7 @@
       title="초기화"
       onclick={controller.reset}
     >
-      <ArrowPathIcon class="h-4 w-4" />
+      <ArrowPath class="h-4 w-4" />
     </button>
     <button
       type="button"
@@ -159,7 +159,7 @@
       title="오른쪽으로 이동"
       onclick={controller.panRight}
     >
-      <ChevronRightIcon class="h-4 w-4" />
+      <ChevronRight class="h-4 w-4" />
     </button>
 
     <div></div>
@@ -170,7 +170,7 @@
       title="아래로 이동"
       onclick={controller.panDown}
     >
-      <ChevronDownIcon class="h-4 w-4" />
+      <ChevronDown class="h-4 w-4" />
     </button>
     <button
       type="button"
@@ -179,7 +179,7 @@
       title="축소"
       onclick={controller.zoomOut}
     >
-      <MagnifyingGlassMinusIcon class="h-4 w-4" />
+      <MagnifyingGlassMinus class="h-4 w-4" />
     </button>
   </div>
 

@@ -36,7 +36,6 @@ describe("ChangelogWidget", () => {
     expect(getByTestId("changelog-latest-date").textContent?.trim()).toBe(
       "5일 전",
     );
-    expect(getByTestId("heroicons/clock")).toBeTruthy();
 
     // Item assertions
     const items = getAllByTestId("changelog-item");

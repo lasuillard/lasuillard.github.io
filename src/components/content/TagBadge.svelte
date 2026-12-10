@@ -1,6 +1,6 @@
 <script lang="ts">
   import { route } from "#lib/urls.js";
-  import XMark from "../icon/XMark.svelte";
+  import XMark from "svelte-heros-v2/XMark.svelte";
 
   interface Props {
     tag: string;

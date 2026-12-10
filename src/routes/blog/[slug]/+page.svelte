@@ -1,10 +1,10 @@
 <script lang="ts">
   import Markdown from "#components/content/Markdown.svelte";
   import TagBadge from "#components/content/TagBadge.svelte";
-  import CalendarDaysIcon from "#components/icon/CalendarDays.svelte";
   import { ScrollTracker } from "#lib/client/scroll-tracker.svelte.js";
   import { formatRelativeDate } from "#lib/utils.js";
   import { format } from "date-fns";
+  import CalendarDays from "svelte-heros-v2/CalendarDays.svelte";
   import Comment from "./Comment.svelte";
   import ChangelogWidget from "./ChangelogWidget.svelte";
   import SeriesWidget from "./SeriesWidget.svelte";
@@ -56,7 +56,7 @@
             <div
               class="text-base-content/60 mt-2 flex items-center gap-2 font-medium"
             >
-              <CalendarDaysIcon class="h-5 w-5" />
+              <CalendarDays class="h-5 w-5" />
               <time
                 datetime={metadata.publicationDate.toISOString()}
                 role="time"

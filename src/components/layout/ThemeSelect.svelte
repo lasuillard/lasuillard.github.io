@@ -1,9 +1,9 @@
 <script lang="ts">
-  import MoonIcon from "#components/icon/Moon.svelte";
-  import SunIcon from "#components/icon/Sun.svelte";
   import { themeService } from "#lib/services/theme.js";
   import { themeStore } from "#lib/stores/theme.svelte.js";
   import { Theme } from "#lib/theme.js";
+  import Moon from "svelte-heros-v2/Moon.svelte";
+  import Sun from "svelte-heros-v2/Sun.svelte";
 
   /** Toggle theme between dark and light. */
   function toggleTheme() {
@@ -23,7 +23,7 @@
       checked={themeStore.current === Theme.Dark}
       onclick={toggleTheme}
     />
-    <MoonIcon class="swap-on h-6 w-6" />
-    <SunIcon class="swap-off h-6 w-6" />
+    <Moon class="swap-on h-6 w-6" />
+    <Sun class="swap-off h-6 w-6" />
   </label>
 </div>

@@ -1,7 +1,5 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
-  import SearchIcon from "#components/icon/Search.svelte";
-  import XMarkIcon from "#components/icon/XMark.svelte";
   import {
     countTermOccurrences,
     getExcerpt,
@@ -13,6 +11,8 @@
   import { quoteJoin } from "#lib/utils.js";
   import type { SearchResult, Suggestion } from "minisearch";
   import { untrack } from "svelte";
+  import MagnifyingGlass from "svelte-heros-v2/MagnifyingGlass.svelte";
+  import XMark from "svelte-heros-v2/XMark.svelte";
 
   let isModalOpen = $state(false);
   let query = $state("");
@@ -222,7 +222,7 @@
     class="btn btn-ghost flex items-center gap-2 rounded-full px-3 font-normal"
     aria-label="검색"
   >
-    <SearchIcon class="h-5 w-5" />
+    <MagnifyingGlass class="h-5 w-5" />
     <span class="hidden items-center gap-1 opacity-60 md:flex">
       <kbd class="kbd kbd-sm">Ctrl</kbd>
       <kbd class="kbd kbd-sm">K</kbd>
@@ -242,7 +242,7 @@
     >
       <!-- Search bar -->
       <div class="border-base-300 flex items-center gap-3 border-b p-4">
-        <SearchIcon class="h-5 w-5 shrink-0 stroke-gray-400" />
+        <MagnifyingGlass class="h-5 w-5 shrink-0 text-gray-400" />
         <input
           bind:this={modalInput}
           type="text"
@@ -261,7 +261,7 @@
           class="btn btn-ghost btn-circle btn-xs"
           onclick={closeModal}
         >
-          <XMarkIcon class="h-5 w-5" />
+          <XMark class="h-5 w-5" />
         </button>
       </div>
 
@@ -380,7 +380,7 @@
           <div
             class="text-base-content/40 flex flex-col items-center justify-center py-12"
           >
-            <SearchIcon class="stroke-base-content/30 mb-2 h-10 w-10" />
+            <MagnifyingGlass class="text-base-content/30 mb-2 h-10 w-10" />
             <p class="text-sm font-light">
               검색어를 입력하여 게시글을 찾아보세요.
             </p>

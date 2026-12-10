@@ -1,8 +1,8 @@
 <script lang="ts">
-  import ClockIcon from "#components/icon/Clock.svelte";
   import type { Metadata } from "#lib/post.js";
   import { formatRelativeDate } from "#lib/utils.js";
   import { format } from "date-fns";
+  import Clock from "svelte-heros-v2/Clock.svelte";
 
   interface Props {
     changelogs: NonNullable<Metadata["changelog"]>;
@@ -32,7 +32,7 @@
         <div
           class="bg-primary/10 text-primary flex h-8 w-8 shrink-0 items-center justify-center rounded-md"
         >
-          <ClockIcon class="h-5 w-5 stroke-2" stroke-width="2.25" />
+          <Clock class="h-5 w-5" strokeWidth="2.25" />
         </div>
         <h3
           class="text-base-content text-base leading-none font-bold"

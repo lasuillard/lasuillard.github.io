@@ -2,7 +2,7 @@
   import GitHubIcon from "#components/icon/GitHub.svelte";
   import GmailIcon from "#components/icon/Gmail.svelte";
   import LinkedInIcon from "#components/icon/LinkedIn.svelte";
-  import RSSIcon from "#components/icon/RSS.svelte";
+  import Rss from "svelte-heros-v2/Rss.svelte";
 </script>
 
 <div
@@ -65,7 +65,7 @@
             class="btn btn-circle btn-ghost self-center"
             aria-label="RSS feeds"
           >
-            <RSSIcon class="h-8 w-8 lg:h-9 lg:w-9" />
+            <Rss class="h-8 w-8 lg:h-9 lg:w-9" />
           </a>
         </div>
       </nav>

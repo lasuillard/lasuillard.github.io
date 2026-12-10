@@ -1,8 +1,8 @@
 <script lang="ts">
   import { page } from "$app/state";
   import { route } from "#lib/urls.js";
-  import ChevronLeftIcon from "#components/icon/ChevronLeft.svelte";
-  import ChevronRightIcon from "#components/icon/ChevronRight.svelte";
+  import ChevronLeft from "svelte-heros-v2/ChevronLeft.svelte";
+  import ChevronRight from "svelte-heros-v2/ChevronRight.svelte";
 
   interface Props {
     currentPage: number;
@@ -73,7 +73,7 @@
       aria-label="이전 페이지"
       disabled
     >
-      <ChevronLeftIcon class="h-5 w-5" />
+      <ChevronLeft class="h-5 w-5" />
     </button>
   {:else}
     <a
@@ -81,7 +81,7 @@
       href={getPageUrl(currentPage - 1)}
       aria-label="이전 페이지"
     >
-      <ChevronLeftIcon class="h-5 w-5" />
+      <ChevronLeft class="h-5 w-5" />
     </a>
   {/if}
 
@@ -117,7 +117,7 @@
       aria-label="다음 페이지"
       disabled
     >
-      <ChevronRightIcon class="h-5 w-5" />
+      <ChevronRight class="h-5 w-5" />
     </button>
   {:else}
     <a
@@ -125,7 +125,7 @@
       href={getPageUrl(currentPage + 1)}
       aria-label="다음 페이지"
     >
-      <ChevronRightIcon class="h-5 w-5" />
+      <ChevronRight class="h-5 w-5" />
     </a>
   {/if}
 </div>

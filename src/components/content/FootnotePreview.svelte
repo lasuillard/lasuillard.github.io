@@ -117,10 +117,20 @@
       window.removeEventListener("scroll", onScroll);
     };
   });
+
+  function portal(node: HTMLElement) {
+    document.body.appendChild(node);
+    return {
+      destroy() {
+        node.remove();
+      },
+    };
+  }
 </script>
 
 {#if visible && footnoteHtml}
   <div
+    use:portal
     data-testid="footnote-preview"
     role="tooltip"
     class={[

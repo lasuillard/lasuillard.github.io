@@ -1,8 +1,8 @@
 <script lang="ts">
-  import FolderIcon from "#components/icon/Folder.svelte";
   import type { Post } from "#lib/post.js";
   import { route } from "#lib/urls.js";
   import { format } from "date-fns";
+  import Folder from "svelte-heros-v2/Folder.svelte";
 
   interface Props {
     seriesName: string;
@@ -38,7 +38,7 @@
         <div
           class="bg-primary/10 text-primary flex h-8 w-8 shrink-0 items-center justify-center rounded-md"
         >
-          <FolderIcon class="h-5 w-5 stroke-2" stroke-width="2" />
+          <Folder class="h-5 w-5" strokeWidth="2" />
         </div>
         <h3
           class="text-base-content text-base leading-none font-bold"

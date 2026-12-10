@@ -1,9 +1,9 @@
 <script lang="ts">
   import { page } from "$app/state";
   import { browser } from "$app/env";
-  import MenuIcon from "#components/icon/Menu.svelte";
-  import QRCodeIcon from "#components/icon/QRCode.svelte";
   import QRCode from "#components/layout/QRCode.svelte";
+  import Bars3 from "svelte-heros-v2/Bars3.svelte";
+  import QrCode from "svelte-heros-v2/QrCode.svelte";
   import ThemeSelect from "./ThemeSelect.svelte";
   import Search from "./Search.svelte";
 
@@ -30,10 +30,10 @@
 
   function handleClickOutside(event: MouseEvent) {
     if (
-      qrDropdownDetails?.open &&
+      isOpen &&
+      qrDropdownDetails &&
       !qrDropdownDetails.contains(event.target as Node)
     ) {
-      qrDropdownDetails.removeAttribute("open");
       isOpen = false;
     }
   }
@@ -69,7 +69,7 @@
               aria-expanded={drawerOpen}
               onclick={() => (drawerOpen = !drawerOpen)}
             >
-              <MenuIcon class="h-6 w-6" />
+              <Bars3 class="h-6 w-6" />
             </button>
           </div>
 
@@ -96,14 +96,12 @@
           <Search />
           <details
             bind:this={qrDropdownDetails}
+            bind:open={isOpen}
             class="dropdown dropdown-end hidden sm:inline-block"
             data-testid="qr-dropdown"
-            ontoggle={() => {
-              isOpen = qrDropdownDetails?.open ?? false;
-            }}
           >
             <summary class="btn btn-ghost btn-circle" aria-label="QR Code">
-              <QRCodeIcon class="h-5 w-5" />
+              <QrCode class="h-5 w-5" />
             </summary>
             <div
               class={"dropdown-content rounded-box z-50 mt-2 flex flex-col items-center gap-2 transition-all duration-300 select-none " +

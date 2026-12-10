@@ -1,8 +1,8 @@
 <script lang="ts">
-  import CheckIcon from "#components/icon/Check.svelte";
-  import CopyIcon from "#components/icon/Copy.svelte";
   import { copyToClipboard } from "#lib/client/clipboard.js";
   import QRCodeLibrary from "qrcode";
+  import Check from "svelte-heros-v2/Check.svelte";
+  import DocumentDuplicate from "svelte-heros-v2/DocumentDuplicate.svelte";
 
   interface Props {
     url: string;
@@ -83,9 +83,9 @@
         aria-label="Copy URL"
       >
         {#if copied}
-          <CheckIcon class="h-3.5 w-3.5" stroke="green" stroke-width="2.5" />
+          <Check class="h-3.5 w-3.5" color="green" strokeWidth="2.5" />
         {:else}
-          <CopyIcon class="h-3.5 w-3.5" />
+          <DocumentDuplicate class="h-3.5 w-3.5" />
         {/if}
       </button>
     </div>

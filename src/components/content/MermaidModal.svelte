@@ -1,5 +1,5 @@
 <script lang="ts">
-  import XMarkIcon from "#components/icon/XMark.svelte";
+  import XMark from "svelte-heros-v2/XMark.svelte";
   import MermaidViewer from "./MermaidViewer.svelte";
 
   interface Props {
@@ -39,7 +39,7 @@
         title="닫기"
         onclick={() => (open = false)}
       >
-        <XMarkIcon class="h-5 w-5" />
+        <XMark class="h-5 w-5" />
       </button>
     </div>
 

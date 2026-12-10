@@ -60,7 +60,6 @@ describe("SeriesWidget", () => {
       "테스트 시리즈",
     );
     expect(getByTestId("series-count").textContent?.trim()).toBe("3개의 글");
-    expect(getByTestId("heroicons/folder")).toBeTruthy();
 
     // Items sorted by publication date descending: 2 (June), 3 (March), 1 (January)
     const items = getAllByTestId("series-item");
