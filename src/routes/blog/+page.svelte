@@ -117,7 +117,7 @@
   </ul>
 {/snippet}
 
-<div class="pt-4 pb-12 xl:pt-8">
+<div data-testid="blog-content" class="mx-auto max-w-7xl pt-4 pb-12 xl:pt-8">
   <div class="grid grid-cols-1 items-start gap-8 lg:gap-16 xl:grid-cols-4">
     <aside class="order-1 w-full xl:sticky xl:top-28 xl:order-1 xl:col-span-1">
       <!-- Mobile/Tablet Collapsible Tags -->
