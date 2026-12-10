@@ -22,6 +22,23 @@ test.describe("visual regression", () => {
       fullPage: true,
     });
   });
+
+  test("blog index page in large window", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "Desktop", "Test only runs on Desktop");
+
+    await page.clock.setFixedTime(new Date("2026-09-16T12:00:00Z"));
+    await page.setViewportSize({ width: 2_429, height: 1_209 });
+    await page.goto("/blog?tag=Pulumi");
+
+    const postsSection = page.getByTestId("posts");
+    await expect(postsSection).toBeVisible();
+    await expect(postsSection.locator("img").first()).toBeVisible();
+    await page.waitForTimeout(350);
+
+    await expect(page).toHaveScreenshot("blog-index-large.png", {
+      fullPage: true,
+    });
+  });
 });
 
 test.describe("blog pagination", () => {
