@@ -1,3 +1,5 @@
+import { m } from "#lib/i18n/index.js";
+
 /**
  * Return new title with suffix.
  * @param title Title of page to add suffix.
@@ -5,8 +7,8 @@
  */
 export function titleWithSuffix(title: string | undefined): string {
   if (!title) {
-    return "Untitled";
+    return m.meta.untitled;
   }
 
-  return `${title} • lasuillard's Blog`;
+  return m.meta.titleWithSuffix(title);
 }

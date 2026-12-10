@@ -67,5 +67,5 @@ it("syncs checkbox state when themeStore updates externally", async () => {
 
 it("has proper accessibility label", () => {
   const { getByLabelText } = render(ThemeSelect);
-  expect(getByLabelText("Theme Selection")).toBeTruthy();
+  expect(getByLabelText("테마 전환")).toBeTruthy();
 });

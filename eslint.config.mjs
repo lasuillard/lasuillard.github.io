@@ -122,4 +122,27 @@ export default ts.config(
       ],
     },
   },
+  {
+    files: ["src/lib/i18n/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              regex: "^#lib/(?:server|client|stores|services)(?:/|$)",
+              message:
+                "i18n modules must remain pure/isomorphic and must not import from #lib/server, #lib/client, #lib/stores, or #lib/services.",
+            },
+            {
+              regex:
+                "^\\.\\.?/(?:.*/)?(?:server|client|stores|services)(?:/|$)",
+              message:
+                "i18n modules must not import from server, client, stores, or services via relative paths.",
+            },
+          ],
+        },
+      ],
+    },
+  },
 );

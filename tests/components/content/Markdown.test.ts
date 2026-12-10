@@ -103,7 +103,7 @@ it("mounts CodeBlock for fenced code blocks scoped to container without article.
     expect(getByText("TS")).toBeTruthy();
   });
 
-  const copyButton = getByRole("button", { name: "Copy code to clipboard" });
+  const copyButton = getByRole("button", { name: "코드 복사" });
   await fireEvent.click(copyButton);
 
   await waitFor(() => {
@@ -121,7 +121,7 @@ it("unmounts mounted CodeBlock and clears its pending timer when Markdown unmoun
   });
 
   const copyButton = await waitFor(() =>
-    getByRole("button", { name: "Copy code to clipboard" }),
+    getByRole("button", { name: "코드 복사" }),
   );
   await fireEvent.click(copyButton);
   await waitFor(() => {

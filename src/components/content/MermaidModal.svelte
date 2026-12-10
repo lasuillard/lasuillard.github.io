@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from "#lib/i18n/index.js";
   import XMark from "svelte-heros-v2/XMark.svelte";
   import MermaidViewer from "./MermaidViewer.svelte";
 
@@ -23,7 +24,7 @@
 
 <dialog
   bind:this={dialog}
-  aria-label="Mermaid 다이어그램 보기"
+  aria-label={m.mermaid.modalLabel}
   data-testid="mermaid-modal"
   class="modal"
   onclose={() => (open = false)}
@@ -35,8 +36,8 @@
       <button
         type="button"
         class="btn btn-circle btn-ghost btn-sm"
-        aria-label="닫기"
-        title="닫기"
+        aria-label={m.common.close}
+        title={m.common.close}
         onclick={() => (open = false)}
       >
         <XMark class="h-5 w-5" />
@@ -53,6 +54,8 @@
     {/if}
   </div>
   <form method="dialog" class="modal-backdrop">
-    <button aria-label="모달 배경 닫기">닫기</button>
+    <button aria-label={m.mermaid.modalBackdropCloseLabel}>
+      {m.common.close}
+    </button>
   </form>
 </dialog>

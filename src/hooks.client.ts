@@ -1,10 +1,10 @@
+import { getLocaleConfig } from "#lib/i18n/index.js";
 import { searchService } from "#lib/services/search.js";
 import { themeService } from "#lib/services/theme.js";
 import { PUBLIC_ENVIRONMENT, PUBLIC_SENTRY_DSN } from "$app/env/public";
 import * as Sentry from "@sentry/sveltekit";
 import type { ClientInit } from "@sveltejs/kit/hooks";
 import { setDefaultOptions } from "date-fns";
-import { ko } from "date-fns/locale";
 
 const currentEnv = PUBLIC_ENVIRONMENT || "unknown";
 const sentryDsn = PUBLIC_SENTRY_DSN || "";
@@ -44,7 +44,7 @@ export const handleError = Sentry.handleErrorWithSentry(({ error, event }) => {
 
 export const init: ClientInit = () => {
   // Locale
-  setDefaultOptions({ locale: ko });
+  setDefaultOptions({ locale: getLocaleConfig().dateFnsLocale });
 
   // Theme
   themeService.init();

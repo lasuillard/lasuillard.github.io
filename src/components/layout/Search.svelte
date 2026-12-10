@@ -1,5 +1,6 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
+  import { m } from "#lib/i18n/index.js";
   import {
     countTermOccurrences,
     getExcerpt,
@@ -220,7 +221,7 @@
   <button
     onclick={openModal}
     class="btn btn-ghost flex items-center gap-2 rounded-full px-3 font-normal"
-    aria-label="검색"
+    aria-label={m.search.triggerLabel}
   >
     <MagnifyingGlass class="h-5 w-5" />
     <span class="hidden items-center gap-1 opacity-60 md:flex">
@@ -235,7 +236,7 @@
     onkeydown={handleDialogKeydown}
     class="modal bg-black/50 backdrop-blur-xs"
     data-testid="search-modal"
-    aria-label="블로그 검색"
+    aria-label={m.search.modalLabel}
   >
     <div
       class="modal-box border-base-300 flex max-h-[80vh] w-full max-w-4xl flex-col overflow-hidden rounded-lg border p-0 shadow-2xl lg:w-[65vw]"
@@ -246,8 +247,8 @@
         <input
           bind:this={modalInput}
           type="text"
-          placeholder="검색어를 입력하세요..."
-          aria-label="검색어를 입력하세요..."
+          placeholder={m.search.inputPlaceholder}
+          aria-label={m.search.inputPlaceholder}
           bind:value={query}
           onkeydown={handleKeydown}
           data-testid="search-input"
@@ -257,7 +258,7 @@
         <kbd class="kbd kbd-xs hidden shrink-0 md:inline-flex">ESC</kbd>
         <button
           type="button"
-          aria-label="Close"
+          aria-label={m.common.close}
           class="btn btn-ghost btn-circle btn-xs"
           onclick={closeModal}
         >
@@ -329,7 +330,7 @@
                         <span
                           class="badge badge-ghost badge-xs shrink-0 font-normal"
                         >
-                          {matchCount}개 일치
+                          {m.search.matchCount(matchCount)}
                         </span>
                       {/if}
                     </div>
@@ -349,7 +350,9 @@
             <div
               class="flex flex-col items-center justify-center px-4 py-10 text-center"
             >
-              <p class="text-base-content/50 mb-4 text-sm">아니면...</p>
+              <p class="text-base-content/50 mb-4 text-sm">
+                {m.search.suggestionsPrompt}
+              </p>
               {#if suggestions.length > 0}
                 <div class="flex flex-wrap items-center justify-center gap-2">
                   {#each suggestions as suggestion, i (suggestion.suggestion)}
@@ -371,7 +374,7 @@
                   data-testid="search-no-suggestions"
                   class="text-base-content/40 mt-1 text-sm"
                 >
-                  ...
+                  {m.common.ellipsis}
                 </p>
               {/if}
             </div>
@@ -382,14 +385,14 @@
           >
             <MagnifyingGlass class="text-base-content/30 mb-2 h-10 w-10" />
             <p class="text-sm font-light">
-              검색어를 입력하여 게시글을 찾아보세요.
+              {m.search.emptyPrompt}
             </p>
           </div>
         {/if}
       </div>
     </div>
     <form method="dialog" class="modal-backdrop">
-      <button tabindex="-1" onclick={closeModal}>close</button>
+      <button tabindex="-1" onclick={closeModal}>{m.common.close}</button>
     </form>
   </dialog>
 </div>

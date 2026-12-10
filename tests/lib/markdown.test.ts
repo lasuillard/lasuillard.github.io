@@ -13,11 +13,12 @@ Lorem Ipsum is simply dummy text of the printing and typesetting industry.`);
 		`);
   });
 
-  it("renders footnotes with configured footnoteLabel", async () => {
+  it("renders footnotes with configured footnoteLabel and footnoteBackLabel", async () => {
     const result = await render(`Hello world[^1]
 
 [^1]: Footnote content`);
     expect(result.content).toContain('id="footnote-label"');
     expect(result.content).toContain("🔗 각주");
+    expect(result.content).toContain('aria-label="본문으로 돌아가기"');
   });
 });

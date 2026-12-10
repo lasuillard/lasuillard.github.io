@@ -45,7 +45,7 @@ test("renders recent posts section with 3 posts", async ({ page }) => {
 test("persists theme selection across reloads", async ({ page }) => {
   await page.goto("/");
   const initialTheme = await page.locator("html").getAttribute("data-theme");
-  const themeToggle = page.getByLabel("Theme Selection");
+  const themeToggle = page.getByLabel("테마 전환");
   await expect(themeToggle).toBeVisible();
 
   await themeToggle.click();

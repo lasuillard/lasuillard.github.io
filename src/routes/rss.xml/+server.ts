@@ -1,3 +1,4 @@
+import { getLocaleConfig } from "#lib/i18n/index.js";
 import { postRepository } from "#lib/server/post.js";
 import type { RequestHandler } from "@sveltejs/kit";
 import { Feed } from "rivu";
@@ -6,16 +7,15 @@ export const prerender = true;
 
 export const GET: RequestHandler = async () => {
   const siteUrl = "https://lasuillard.github.io";
-  const siteTitle = "lasuillard's Blog";
-  const siteDescription = "lasuillard's personal tech blog.";
+  const localeConfig = getLocaleConfig();
 
   const allPosts = await postRepository.getAllPosts();
 
   const feed = new Feed({
-    title: siteTitle,
+    title: localeConfig.messages.site.title,
     link: siteUrl,
-    description: siteDescription,
-    language: "ko-KR",
+    description: localeConfig.messages.site.rssDescription,
+    language: localeConfig.bcp47,
     items: allPosts.map((post) => {
       const postLink = encodeURI(
         `${siteUrl}/blog/${post.metadata.id}-${post.metadata.slug}`,

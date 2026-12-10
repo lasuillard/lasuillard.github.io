@@ -16,30 +16,27 @@ it("includes copyright notice", () => {
 });
 
 it("has a link to my GitHub profile", () => {
-  const { container } = render(Footer);
-  const github = container.querySelector(
-    'a[href="https://github.com/lasuillard"]',
-  ) as HTMLElement;
-  expect(github).toBeTruthy();
+  const { getByRole } = render(Footer);
+  const github = getByRole("link", { name: "GitHub 프로필 방문" });
+  expect(github.getAttribute("href")).toBe("https://github.com/lasuillard");
 });
 
 it("has a link to my LinkedIn profile", () => {
-  const { container } = render(Footer);
-  const linkedIn = container.querySelector(
-    'a[href="https://www.linkedin.com/in/%EC%9C%A0%EC%B0%AC-%EC%9D%B4-67751020b/"]',
-  ) as HTMLElement;
-  expect(linkedIn).toBeTruthy();
+  const { getByRole } = render(Footer);
+  const linkedIn = getByRole("link", { name: "LinkedIn 프로필 방문" });
+  expect(linkedIn.getAttribute("href")).toBe(
+    "https://www.linkedin.com/in/%EC%9C%A0%EC%B0%AC-%EC%9D%B4-67751020b/",
+  );
 });
 
 it("has a link to send an email to me", () => {
-  const { container } = render(Footer);
-  const mailto = container.querySelector(
-    'a[href="mailto:lasuillard@gmail.com"]',
-  ) as HTMLElement;
-  expect(mailto).toBeTruthy();
+  const { getByRole } = render(Footer);
+  const mailto = getByRole("link", { name: "이메일 보내기" });
+  expect(mailto.getAttribute("href")).toBe("mailto:lasuillard@gmail.com");
 });
 
 it("has link to RSS feeds", () => {
-  const { container } = render(Footer);
-  expect(container.querySelector('a[href="/rss.xml"]')).toBeTruthy();
+  const { getByRole } = render(Footer);
+  const rss = getByRole("link", { name: "RSS 피드" });
+  expect(rss.getAttribute("href")).toBe("/rss.xml");
 });

@@ -1,7 +1,6 @@
 <script lang="ts">
+  import { formatDate, formatRelativeDate, m } from "#lib/i18n/index.js";
   import type { Metadata } from "#lib/post.js";
-  import { formatRelativeDate } from "#lib/utils.js";
-  import { format } from "date-fns";
   import Clock from "svelte-heros-v2/Clock.svelte";
 
   interface Props {
@@ -38,7 +37,7 @@
           class="text-base-content text-base leading-none font-bold"
           data-testid="changelog-title"
         >
-          변경 이력
+          {m.changelog.title}
         </h3>
       </div>
       {#if sortedChangelogs.length > 0}
@@ -74,14 +73,14 @@
                   : 'bg-base-100 border-base-300 text-base-content border'}"
                 data-testid="changelog-item-date"
               >
-                {format(log.date, "yyyy-MM-dd")}
+                {formatDate(log.date, "iso")}
               </time>
               {#if i === 0}
                 <span
                   class="badge badge-outline badge-sm text-primary font-bold"
                   data-testid="changelog-latest-badge"
                 >
-                  최신
+                  {m.changelog.latestBadge}
                 </span>
               {/if}
             </div>

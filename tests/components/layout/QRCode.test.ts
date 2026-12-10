@@ -39,7 +39,7 @@ it("copies url via copyToClipboard helper when copy button is clicked", async ({
   user,
 }) => {
   const { getByRole } = render(QRCode, { url: "https://example.com/post" });
-  const copyButton = getByRole("button", { name: "Copy URL" });
+  const copyButton = getByRole("button", { name: "URL 복사" });
 
   await user.click(copyButton);
 

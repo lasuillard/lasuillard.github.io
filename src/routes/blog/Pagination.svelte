@@ -1,5 +1,6 @@
 <script lang="ts">
   import { page } from "$app/state";
+  import { m } from "#lib/i18n/index.js";
   import { route } from "#lib/urls.js";
   import ChevronLeft from "svelte-heros-v2/ChevronLeft.svelte";
   import ChevronRight from "svelte-heros-v2/ChevronRight.svelte";
@@ -70,7 +71,7 @@
   {#if currentPage === 1}
     <button
       class="btn btn-ghost btn-sm sm:btn-md btn-circle cursor-not-allowed opacity-50"
-      aria-label="이전 페이지"
+      aria-label={m.pagination.previousPageLabel}
       disabled
     >
       <ChevronLeft class="h-5 w-5" />
@@ -79,7 +80,7 @@
     <a
       class="btn btn-ghost btn-sm sm:btn-md btn-circle text-base-content/70 hover:text-base-content hover:bg-base-200"
       href={getPageUrl(currentPage - 1)}
-      aria-label="이전 페이지"
+      aria-label={m.pagination.previousPageLabel}
     >
       <ChevronLeft class="h-5 w-5" />
     </a>
@@ -91,9 +92,9 @@
       {#if item === "..."}
         <span
           class="text-base-content/50 px-2 font-bold tracking-widest select-none"
-          aria-label="생략"
+          aria-label={m.pagination.ellipsisLabel}
         >
-          ...
+          {m.common.ellipsis}
         </span>
       {:else}
         <a
@@ -114,7 +115,7 @@
   {#if currentPage === totalPages}
     <button
       class="btn btn-ghost btn-sm sm:btn-md btn-circle cursor-not-allowed opacity-50"
-      aria-label="다음 페이지"
+      aria-label={m.pagination.nextPageLabel}
       disabled
     >
       <ChevronRight class="h-5 w-5" />
@@ -123,7 +124,7 @@
     <a
       class="btn btn-ghost btn-sm sm:btn-md btn-circle text-base-content/70 hover:text-base-content hover:bg-base-200"
       href={getPageUrl(currentPage + 1)}
-      aria-label="다음 페이지"
+      aria-label={m.pagination.nextPageLabel}
     >
       <ChevronRight class="h-5 w-5" />
     </a>

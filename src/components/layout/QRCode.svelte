@@ -1,5 +1,6 @@
 <script lang="ts">
   import { copyToClipboard } from "#lib/client/clipboard.js";
+  import { m } from "#lib/i18n/index.js";
   import QRCodeLibrary from "qrcode";
   import Check from "svelte-heros-v2/Check.svelte";
   import DocumentDuplicate from "svelte-heros-v2/DocumentDuplicate.svelte";
@@ -80,7 +81,7 @@
       <button
         class="btn btn-xs btn-circle btn-ghost"
         onclick={handleCopy}
-        aria-label="Copy URL"
+        aria-label={m.header.copyUrlLabel}
       >
         {#if copied}
           <Check class="h-3.5 w-3.5" color="green" strokeWidth="2.5" />

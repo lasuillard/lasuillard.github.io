@@ -1,3 +1,4 @@
+import { m } from "#lib/i18n/index.js";
 import type { Post } from "#lib/post.js";
 import { postRepository } from "#lib/server/post.js";
 import { error } from "@sveltejs/kit";
@@ -19,7 +20,7 @@ export const load: PageServerLoad = async ({ params }) => {
 
   const post = await postRepository.findPostById(id);
   if (!post) {
-    throw error(404, { message: `글을 찾을 수 없습니다.` });
+    throw error(404, { message: m.error.postNotFound });
   }
 
   const { metadata, content } = post;

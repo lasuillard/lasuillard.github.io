@@ -1,5 +1,6 @@
 <script lang="ts">
   import { page } from "$app/state";
+  import { m } from "#lib/i18n/index.js";
 
   interface Props {
     status?: any;
@@ -11,7 +12,7 @@
     // eslint-disable-next-line svelte/valid-prop-names-in-kit-pages
     status = page.status,
     // eslint-disable-next-line svelte/valid-prop-names-in-kit-pages
-    message = page.error?.message || "Unknown Error",
+    message = page.error?.message || m.error.unknown,
   }: Props = $props();
 </script>
 

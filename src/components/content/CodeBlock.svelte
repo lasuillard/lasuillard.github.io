@@ -1,5 +1,6 @@
 <script lang="ts">
   import { copyToClipboard } from "#lib/client/clipboard.js";
+  import { m } from "#lib/i18n/index.js";
   import { onDestroy } from "svelte";
   import Check from "svelte-heros-v2/Check.svelte";
   import DocumentDuplicate from "svelte-heros-v2/DocumentDuplicate.svelte";
@@ -72,7 +73,7 @@
       class="code-copy-btn"
       class:copied
       data-copied={copied ? "true" : "false"}
-      aria-label="Copy code to clipboard"
+      aria-label={m.markdown.copyCodeLabel}
       onclick={handleCopy}
     >
       {#if copied}

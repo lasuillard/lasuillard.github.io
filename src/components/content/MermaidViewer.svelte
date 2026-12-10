@@ -1,5 +1,6 @@
 <script lang="ts">
   import { renderMermaid } from "#lib/client/mermaid.js";
+  import { m } from "#lib/i18n/index.js";
   import { themeStore } from "#lib/stores/theme.svelte.js";
   import ArrowPath from "svelte-heros-v2/ArrowPath.svelte";
   import ArrowsPointingOut from "svelte-heros-v2/ArrowsPointingOut.svelte";
@@ -78,7 +79,7 @@
   <div
     data-testid="mermaid-canvas"
     role="application"
-    aria-label="다이어그램 뷰어"
+    aria-label={m.mermaid.viewerLabel}
     class="flex min-h-40 w-full flex-1 cursor-grab items-center justify-center overflow-hidden p-4 select-none active:cursor-grabbing"
     onpointerdown={controller.handlePointerDown}
     onpointermove={controller.handlePointerMove}
@@ -106,8 +107,8 @@
       <button
         type="button"
         class="btn btn-ghost btn-xs btn-square"
-        aria-label="크게 보기"
-        title="크게 보기"
+        aria-label={m.mermaid.expand}
+        title={m.mermaid.expand}
         onclick={() => (isModalOpen = true)}
       >
         <ArrowsPointingOut class="h-4 w-4" />
@@ -118,8 +119,8 @@
     <button
       type="button"
       class="btn btn-ghost btn-xs btn-square"
-      aria-label="위로 이동"
-      title="위로 이동"
+      aria-label={m.mermaid.panUp}
+      title={m.mermaid.panUp}
       onclick={controller.panUp}
     >
       <ChevronUp class="h-4 w-4" />
@@ -127,8 +128,8 @@
     <button
       type="button"
       class="btn btn-ghost btn-xs btn-square"
-      aria-label="확대"
-      title="확대"
+      aria-label={m.mermaid.zoomIn}
+      title={m.mermaid.zoomIn}
       onclick={controller.zoomIn}
     >
       <MagnifyingGlassPlus class="h-4 w-4" />
@@ -137,8 +138,8 @@
     <button
       type="button"
       class="btn btn-ghost btn-xs btn-square"
-      aria-label="왼쪽으로 이동"
-      title="왼쪽으로 이동"
+      aria-label={m.mermaid.panLeft}
+      title={m.mermaid.panLeft}
       onclick={controller.panLeft}
     >
       <ChevronLeft class="h-4 w-4" />
@@ -146,8 +147,8 @@
     <button
       type="button"
       class="btn btn-ghost btn-xs btn-square"
-      aria-label="초기화"
-      title="초기화"
+      aria-label={m.mermaid.reset}
+      title={m.mermaid.reset}
       onclick={controller.reset}
     >
       <ArrowPath class="h-4 w-4" />
@@ -155,8 +156,8 @@
     <button
       type="button"
       class="btn btn-ghost btn-xs btn-square"
-      aria-label="오른쪽으로 이동"
-      title="오른쪽으로 이동"
+      aria-label={m.mermaid.panRight}
+      title={m.mermaid.panRight}
       onclick={controller.panRight}
     >
       <ChevronRight class="h-4 w-4" />
@@ -166,8 +167,8 @@
     <button
       type="button"
       class="btn btn-ghost btn-xs btn-square"
-      aria-label="아래로 이동"
-      title="아래로 이동"
+      aria-label={m.mermaid.panDown}
+      title={m.mermaid.panDown}
       onclick={controller.panDown}
     >
       <ChevronDown class="h-4 w-4" />
@@ -175,8 +176,8 @@
     <button
       type="button"
       class="btn btn-ghost btn-xs btn-square"
-      aria-label="축소"
-      title="축소"
+      aria-label={m.mermaid.zoomOut}
+      title={m.mermaid.zoomOut}
       onclick={controller.zoomOut}
     >
       <MagnifyingGlassMinus class="h-4 w-4" />

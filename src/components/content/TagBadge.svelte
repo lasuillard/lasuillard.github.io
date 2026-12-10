@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from "#lib/i18n/index.js";
   import { route } from "#lib/urls.js";
   import XMark from "svelte-heros-v2/XMark.svelte";
 
@@ -13,10 +14,10 @@
 </script>
 
 <a
-  href={selected || tag === "..."
+  href={selected || tag === m.common.ellipsis
     ? "/blog"
     : route("/blog", { query: { tag } })}
-  aria-label={tag === "..." ? "전체 태그 보기" : undefined}
+  aria-label={tag === m.common.ellipsis ? m.blog.viewAllTagsLabel : undefined}
   class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-medium transition-all duration-200 {selected
     ? 'bg-primary text-primary-content border-primary shadow-sm'
     : 'bg-base-100/50 text-base-content/80 border-base-200 hover:bg-base-200 hover:text-base-content hover:border-base-300'}"

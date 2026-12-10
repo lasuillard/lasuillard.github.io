@@ -73,7 +73,7 @@ describe("CodeBlock", () => {
       lang: "typescript",
     });
 
-    const copyButton = getByRole("button", { name: "Copy code to clipboard" });
+    const copyButton = getByRole("button", { name: "코드 복사" });
     expect(copyButton.getAttribute("data-copied")).toBe("false");
 
     await fireEvent.click(copyButton);
@@ -100,7 +100,7 @@ describe("CodeBlock", () => {
       lang: "typescript",
     });
 
-    const copyButton = getByRole("button", { name: "Copy code to clipboard" });
+    const copyButton = getByRole("button", { name: "코드 복사" });
 
     await fireEvent.click(copyButton);
     await flushAsync();
@@ -132,7 +132,7 @@ describe("CodeBlock", () => {
       lang: "typescript",
     });
 
-    const copyButton = getByRole("button", { name: "Copy code to clipboard" });
+    const copyButton = getByRole("button", { name: "코드 복사" });
     await fireEvent.click(copyButton);
     await flushAsync();
 
@@ -154,7 +154,7 @@ describe("CodeBlock", () => {
       lang: "typescript",
     });
 
-    const copyButton = getByRole("button", { name: "Copy code to clipboard" });
+    const copyButton = getByRole("button", { name: "코드 복사" });
     await fireEvent.click(copyButton);
     await flushAsync();
 
@@ -185,7 +185,7 @@ describe("CodeBlock", () => {
       lang: "typescript",
     });
 
-    const copyButton = getByRole("button", { name: "Copy code to clipboard" });
+    const copyButton = getByRole("button", { name: "코드 복사" });
     await fireEvent.click(copyButton);
     unmount();
 

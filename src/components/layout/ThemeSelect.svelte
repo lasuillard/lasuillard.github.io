@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { m } from "#lib/i18n/index.js";
   import { themeService } from "#lib/services/theme.js";
   import { themeStore } from "#lib/stores/theme.svelte.js";
   import { Theme } from "#lib/theme.js";
@@ -15,7 +16,7 @@
 <div data-testid="theme-select" class="flex">
   <label
     class="btn btn-circle btn-ghost swap swap-rotate"
-    aria-label="Theme Selection"
+    aria-label={m.header.themeToggleLabel}
   >
     <input
       data-testid="toggle-input"
