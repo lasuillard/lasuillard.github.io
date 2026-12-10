@@ -1,3 +1,4 @@
+import { browser } from "$app/env";
 import { replaceState } from "$app/navigation";
 import { tick } from "svelte";
 
@@ -10,6 +11,7 @@ export class ScrollTracker {
   private observer: IntersectionObserver | null = null;
 
   init(container: HTMLElement) {
+    if (!browser) return;
     if (this.initialScrollDone) return; // Ensure it runs only once per visit
     this.initObserver(container);
 
@@ -71,6 +73,7 @@ export class ScrollTracker {
   private initObserver(container: HTMLElement) {
     // Destroy previous observer
     if (this.observer) this.observer.disconnect();
+    if (!browser || typeof IntersectionObserver === "undefined") return;
 
     // Find all headings
     const headings = Array.from(
@@ -111,6 +114,8 @@ export class ScrollTracker {
   }
 
   handleAnchorClick(e: MouseEvent) {
+    if (!browser) return;
+
     // Find anchor in clicked element
     const target = e.target as HTMLElement;
     const anchor = target.closest("a");
@@ -155,6 +160,7 @@ export class ScrollTracker {
     }
     if (this.clickScrollTimeout) {
       clearTimeout(this.clickScrollTimeout);
+      this.clickScrollTimeout = undefined;
     }
   }
 }
@@ -164,10 +170,15 @@ export class ScrollTracker {
  * @param hash New hash value
  */
 function updateUrlHash(hash: string) {
-  if (!hash) {
-    hash = window.location.pathname + window.location.search;
+  if (!browser) return;
+  try {
+    if (!hash) {
+      hash = window.location.pathname + window.location.search;
+    }
+    replaceState(hash, {});
+  } catch (error) {
+    console.warn("Failed to update URL hash:", error);
   }
-  replaceState(hash, {});
 }
 
 /**

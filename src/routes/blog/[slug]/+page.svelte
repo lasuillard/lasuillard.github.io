@@ -2,10 +2,10 @@
   import Markdown from "#components/content/Markdown.svelte";
   import TagBadge from "#components/content/TagBadge.svelte";
   import CalendarDaysIcon from "#components/icon/CalendarDays.svelte";
+  import { ScrollTracker } from "#lib/client/scroll-tracker.svelte.js";
   import { formatRelativeDate } from "#lib/utils.js";
   import { format } from "date-fns";
   import Comment from "./Comment.svelte";
-  import { ScrollTracker } from "./scroll-tracking.svelte.js";
   import ChangelogWidget from "./ChangelogWidget.svelte";
   import SeriesWidget from "./SeriesWidget.svelte";
   import Toc from "./Toc.svelte";

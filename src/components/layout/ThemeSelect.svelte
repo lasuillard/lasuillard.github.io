@@ -1,19 +1,13 @@
 <script lang="ts">
   import MoonIcon from "#components/icon/Moon.svelte";
   import SunIcon from "#components/icon/Sun.svelte";
-  import { Theme, currentTheme } from "#lib/theme.js";
+  import { themeService } from "#lib/services/theme.js";
+  import { themeStore } from "#lib/stores/theme.svelte.js";
+  import { Theme } from "#lib/theme.js";
 
   /** Toggle theme between dark and light. */
   function toggleTheme() {
-    if (!currentTheme) {
-      console.error("Trying to update theme while it's not initailized");
-      return;
-    }
-    currentTheme?.update((theme) => {
-      const newTheme = theme === Theme.Dark ? Theme.Light : Theme.Dark;
-      console.debug(`Theme changed to ${newTheme}`);
-      return newTheme;
-    });
+    themeService.toggleTheme();
   }
 </script>
 
@@ -26,7 +20,7 @@
     <input
       data-testid="toggle-input"
       type="checkbox"
-      checked={$currentTheme === Theme.Dark}
+      checked={themeStore.current === Theme.Dark}
       onclick={toggleTheme}
     />
     <MoonIcon class="swap-on h-6 w-6" />

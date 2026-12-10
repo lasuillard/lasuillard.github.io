@@ -1,10 +1,47 @@
-import MiniSearch from "minisearch";
+import type { Post } from "#lib/post.js";
+import type MiniSearch from "minisearch";
+import type { Options, SearchResult, Suggestion } from "minisearch";
 import remarkGfm from "remark-gfm";
 import remarkParse from "remark-parse";
 import { unified } from "unified";
 
-let miniSearch: MiniSearch | undefined = undefined;
-let enginePromise: Promise<MiniSearch> | undefined = undefined;
+export type { SearchResult, Suggestion };
+
+export interface SearchDocumentMetadata {
+  id: string;
+  title: string;
+  slug?: string;
+  publicationDate: number;
+  tags: string[];
+  [key: string]: unknown;
+}
+
+export interface SearchDocument {
+  metadata: SearchDocumentMetadata;
+  content: string;
+  rawContent: string;
+}
+
+export type SearchablePost = Pick<Post, "content"> & {
+  metadata: Omit<Post["metadata"], "publicationDate"> & {
+    publicationDate: Date | string | number;
+  };
+};
+
+export const SEARCH_INDEX_OPTIONS: Options<SearchDocument> = {
+  fields: ["metadata.slug", "metadata.title", "metadata.tags", "content"],
+  idField: "metadata.id",
+  storeFields: [
+    "metadata.title",
+    "metadata.slug",
+    "metadata.publicationDate",
+    "metadata.tags",
+    "rawContent",
+  ],
+  extractField: (document: any, fieldName: string) => {
+    return fieldName.split(".").reduce((doc, key) => doc && doc[key], document);
+  },
+};
 
 // Markdown parser used to build ASTs for extracting plain text for search indexing.
 const processor = unified().use(remarkParse).use(remarkGfm);
@@ -47,99 +84,20 @@ export function cleanMarkdown(markdown: string): string {
 }
 
 /**
- * Create a new search engine instance.
- * @param posts Posts to index.
- * @returns Initialized search engine.
+ * Convert a blog post into an indexable search document.
+ * @param post Post to convert.
+ * @returns Normalized search document ready for MiniSearch indexing.
  */
-async function createEngine(posts?: any[]): Promise<MiniSearch> {
-  console.debug("Initializing search engine");
-
-  const options = {
-    fields: ["metadata.slug", "metadata.title", "metadata.tags", "content"],
-    idField: "metadata.id",
-    storeFields: [
-      "metadata.title",
-      "metadata.slug",
-      "metadata.publicationDate",
-      "metadata.tags",
-      "rawContent",
-    ],
-    extractField: (document: any, fieldName: string) => {
-      return fieldName
-        .split(".")
-        .reduce((doc, key) => doc && doc[key], document);
+export function toSearchDocument(post: SearchablePost): SearchDocument {
+  return {
+    ...post,
+    metadata: {
+      ...post.metadata,
+      publicationDate: new Date(post.metadata.publicationDate).getTime(),
     },
+    content: cleanMarkdown(post.content || ""),
+    rawContent: post.content,
   };
-
-  if (!posts) {
-    console.debug("Loading pre-built search index");
-    try {
-      const response = await fetch("/api/search-index");
-      if (!response.ok) {
-        throw new Error(
-          `Failed to fetch search index: ${response.status} ${response.statusText}`,
-        );
-      }
-      const data = await response.json();
-      miniSearch = MiniSearch.loadJS(data, options);
-    } catch (error) {
-      console.error("Failed to load pre-built search index:", error);
-      miniSearch = new MiniSearch(options);
-    }
-  } else {
-    console.debug("Indexing documents on the fly");
-    miniSearch = new MiniSearch(options);
-    const cleanedPosts = posts.map((post) => ({
-      ...post,
-      metadata: {
-        ...post.metadata,
-        publicationDate: new Date(post.metadata.publicationDate).getTime(),
-      },
-      content: cleanMarkdown(post.content || ""),
-      rawContent: post.content,
-    }));
-    await miniSearch.addAllAsync(cleanedPosts);
-  }
-
-  return miniSearch;
-}
-
-/**
- * Initializes the search engine (cached by default).
- * @param posts Posts to index.
- * @param options Initialization options.
- * @param options.useCache Whether to cache and reuse the engine promise. Defaults to `true`.
- * @returns Promise resolving to search engine instance.
- */
-export function initEngine(
-  posts?: any[],
-  options?: { useCache?: boolean },
-): Promise<MiniSearch> {
-  const useCache = options?.useCache ?? true;
-  if (!useCache) {
-    return createEngine(posts);
-  }
-  if (!enginePromise) {
-    enginePromise = createEngine(posts);
-  }
-  return enginePromise;
-}
-
-/**
- * Returns search engine initialization promise.
- * @returns Search engine promise. If not initialized returns `undefined`.
- */
-export function getEnginePromise(): Promise<MiniSearch> | undefined {
-  return enginePromise;
-}
-
-/**
- * Clear the initialized search engine and promise.
- * Used primarily for testing purposes to reset the global state.
- */
-export function clearEngine() {
-  miniSearch = undefined;
-  enginePromise = undefined;
 }
 
 /**
@@ -151,9 +109,9 @@ export function clearEngine() {
  */
 export function performSearch(
   query: string,
-  searchEngine: MiniSearch,
+  searchEngine: MiniSearch<any>,
   limit = 5,
-) {
+): SearchResult[] {
   const results = searchEngine.search(query, {
     fuzzy: (term) => (term.length > 3 ? 0.2 : false),
     combineWith: "AND",
@@ -178,9 +136,9 @@ export function performSearch(
  */
 export function getSuggestions(
   query: string,
-  searchEngine: MiniSearch,
+  searchEngine: MiniSearch<any>,
   limit = 5,
-) {
+): Suggestion[] {
   const rawSuggestions = searchEngine.autoSuggest(query, {
     fuzzy: 0.2,
   });

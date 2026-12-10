@@ -4,18 +4,15 @@
   import XMarkIcon from "#components/icon/XMark.svelte";
   import {
     countTermOccurrences,
-    getEnginePromise,
     getExcerpt,
     getSuggestions,
     performSearch,
   } from "#lib/search.js";
+  import { searchStore } from "#lib/stores/search.svelte.js";
   import { route } from "#lib/urls.js";
   import { quoteJoin } from "#lib/utils.js";
   import type { SearchResult, Suggestion } from "minisearch";
-  import type MiniSearch from "minisearch";
   import { untrack } from "svelte";
-
-  let searchEngine: MiniSearch | undefined = $state();
 
   let isModalOpen = $state(false);
   let query = $state("");
@@ -156,13 +153,6 @@
 
   // Auto-focus input when modal opens
   $effect(() => {
-    getEnginePromise()?.then((engine) => {
-      searchEngine = engine;
-    });
-  });
-
-  // Auto-focus input when modal opens
-  $effect(() => {
     if (isModalOpen && modalInput) {
       untrack(() => {
         modalInput?.focus();
@@ -183,7 +173,7 @@
   // Reactive search engine query handler
   $effect(() => {
     const value = query;
-    const currentEngine = searchEngine;
+    const currentEngine = searchStore.engine;
 
     if (!value || !currentEngine) {
       clearTimeout(searchDebounceTimer);

@@ -1,14 +1,14 @@
 // @vitest-environment happy-dom
 import Search from "#components/layout/Search.svelte";
 import { PostSchema } from "#lib/post.js";
-import { clearEngine, initEngine } from "#lib/search.js";
+import { searchService } from "#lib/services/search.js";
 import { render, waitFor } from "@testing-library/svelte";
 import { tick } from "svelte";
 import { afterEach, expect } from "vitest";
 import { it } from "../../_helpers/vitest";
 
 afterEach(() => {
-  clearEngine();
+  searchService.reset();
 });
 
 it("has a valid locator", () => {
@@ -42,7 +42,7 @@ it("shows matching results for given query", async ({ user }) => {
     content:
       "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nulla nec purus ut est fermentum aliquam. Nullam sit amet sapien sit amet",
   });
-  await initEngine([testPost]);
+  await searchService.loadFromPosts([testPost]);
   const component = render(Search);
 
   const button = component.getByRole("button", { name: "검색" });
@@ -62,6 +62,39 @@ it("shows matching results for given query", async ({ user }) => {
   expect(titleElement).toContain("Uno terra errat");
 });
 
+it("reactively shows results when search engine loads after mount", async ({
+  user,
+}) => {
+  const testPost = PostSchema.parse({
+    metadata: {
+      id: "1",
+      slug: "uno-terra-errat",
+      title: "Uno terra errat",
+      publicationDate: new Date(),
+      preview: "/posts/preview.png",
+      summary: "A test summary",
+      tags: ["uno"],
+    },
+    content: "Reactive search engine initialization test.",
+  });
+  const component = render(Search);
+
+  const button = component.getByRole("button", { name: "검색" });
+  await user.click(button);
+  await tick();
+
+  const input = component.getByTestId("search-input");
+  await user.click(input);
+  await user.keyboard("Reactive");
+
+  await searchService.loadFromPosts([testPost]);
+
+  await waitFor(() => {
+    expect(component.getByTestId("search-results")).toBeTruthy();
+    expect(document.body.textContent).toContain("Uno terra errat");
+  });
+});
+
 it("highlights matching terms in the snippet", async ({ user }) => {
   const testPost = PostSchema.parse({
     metadata: {
@@ -76,7 +109,7 @@ it("highlights matching terms in the snippet", async ({ user }) => {
     content:
       "Lorem ipsum dolor sit amet with uniquephrase inside content. Nulla nec purus ut est fermentum aliquam.",
   });
-  await initEngine([testPost]);
+  await searchService.loadFromPosts([testPost]);
   const component = render(Search);
 
   const button = component.getByRole("button", { name: "검색" });
@@ -127,7 +160,7 @@ it("cancels previous debounce timer on rapid input and renders only latest query
     },
     content: "Content containing banana fruit",
   });
-  await initEngine([post1, post2]);
+  await searchService.loadFromPosts([post1, post2]);
   const component = render(Search);
 
   const button = component.getByRole("button", { name: "검색" });
@@ -167,7 +200,7 @@ it("shows no results for non-matching query", async ({ user }) => {
     },
     content: "Lorem ipsum dolor sit amet",
   });
-  await initEngine([testPost]);
+  await searchService.loadFromPosts([testPost]);
   const component = render(Search);
 
   const button = component.getByRole("button", { name: "검색" });
@@ -204,7 +237,7 @@ it("suggest matching results for given query", async ({ user }) => {
     },
     content: "Lorem ipsum dolor sit amet",
   });
-  await initEngine([testPost]);
+  await searchService.loadFromPosts([testPost]);
   const component = render(Search);
 
   const button = component.getByRole("button", { name: "검색" });
@@ -228,7 +261,7 @@ it("suggest matching results for given query", async ({ user }) => {
 });
 
 it("shows empty search state initially", async ({ user }) => {
-  await initEngine([]);
+  await searchService.loadFromPosts([]);
   const component = render(Search);
 
   const button = component.getByRole("button", { name: "검색" });

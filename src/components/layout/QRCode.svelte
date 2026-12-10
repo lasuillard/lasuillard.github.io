@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { browser } from "$app/env";
-  import QRCodeLibrary from "qrcode";
   import CheckIcon from "#components/icon/Check.svelte";
   import CopyIcon from "#components/icon/Copy.svelte";
+  import { copyToClipboard } from "#lib/client/clipboard.js";
+  import QRCodeLibrary from "qrcode";
 
   interface Props {
     url: string;
@@ -13,6 +13,7 @@
 
   let qrCodeCanvas: HTMLElement | undefined = $state();
   let copied = $state(false);
+  let copyResetTimer: ReturnType<typeof setTimeout> | undefined;
 
   $effect(() => {
     if (!qrCodeCanvas || !url) return;
@@ -22,15 +23,26 @@
     });
   });
 
-  function handleCopy() {
-    if (browser && url) {
-      navigator.clipboard.writeText(url).then(() => {
-        copied = true;
-        setTimeout(() => {
-          copied = false;
-        }, 2000);
-      });
+  $effect(() => {
+    return () => {
+      if (copyResetTimer) {
+        clearTimeout(copyResetTimer);
+      }
+    };
+  });
+
+  async function handleCopy() {
+    if (!url) return;
+    const ok = await copyToClipboard(url);
+    if (!ok) return;
+
+    copied = true;
+    if (copyResetTimer) {
+      clearTimeout(copyResetTimer);
     }
+    copyResetTimer = setTimeout(() => {
+      copied = false;
+    }, 2000);
   }
 </script>
 

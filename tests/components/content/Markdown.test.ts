@@ -2,18 +2,23 @@
 import Markdown from "#components/content/Markdown.svelte";
 import { render as renderMarkdown } from "#lib/markdown.js";
 import { fireEvent, render, waitFor } from "@testing-library/svelte";
+import mermaid from "mermaid";
 import { tick } from "svelte";
-import { expect, it, vi } from "vitest";
+import { beforeEach, expect, it, vi } from "vitest";
 
 vi.mock("mermaid", () => ({
   default: {
     initialize: vi.fn(),
-    render: vi.fn().mockResolvedValue({
-      svg: '<svg data-testid="mock-mermaid-svg"><g></g></svg>',
-      diagramType: "flowchart",
-    }),
+    render: vi.fn(),
   },
 }));
+
+beforeEach(() => {
+  vi.mocked(mermaid.render).mockResolvedValue({
+    svg: '<svg data-testid="mock-mermaid-svg"><g></g></svg>',
+    diagramType: "flowchart",
+  });
+});
 
 // NOTE: It is required not to have any wrapping element (thus no locator) as this component is just an wrapper
 

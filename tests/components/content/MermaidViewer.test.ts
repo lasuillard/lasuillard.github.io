@@ -1,10 +1,11 @@
 // @vitest-environment happy-dom
 import MermaidViewer from "#components/content/MermaidViewer.svelte";
-import { Theme, currentTheme, initTheme } from "#lib/theme.js";
+import { themeStore } from "#lib/stores/theme.svelte.js";
+import { Theme } from "#lib/theme.js";
 import { fireEvent, render, waitFor } from "@testing-library/svelte";
 import mermaid from "mermaid";
 import { tick } from "svelte";
-import { beforeEach, describe, expect, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, vi } from "vitest";
 import { it } from "../../_helpers/vitest";
 
 vi.mock("mermaid", () => ({
@@ -17,16 +18,20 @@ vi.mock("mermaid", () => ({
 }));
 
 beforeEach(() => {
-  initTheme();
+  themeStore.reset();
   vi.mocked(mermaid.render).mockResolvedValue({
     svg: '<svg data-testid="mock-mermaid-svg"><g></g></svg>',
     diagramType: "flowchart",
   });
 });
 
+afterEach(() => {
+  themeStore.reset();
+});
+
 describe("MermaidViewer", () => {
   it("renders mermaid diagram with current theme and re-renders on theme change", async () => {
-    currentTheme?.set(Theme.Light);
+    themeStore.set(Theme.Light);
     const { getByTestId } = render(MermaidViewer, {
       code: "graph LR\n  A --> B",
     });
@@ -40,7 +45,7 @@ describe("MermaidViewer", () => {
       expect(getByTestId("mock-mermaid-svg")).toBeTruthy();
     });
 
-    currentTheme?.set(Theme.Dark);
+    themeStore.set(Theme.Dark);
     await tick();
 
     await waitFor(() => {

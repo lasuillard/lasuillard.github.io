@@ -3,6 +3,7 @@
   import MermaidViewer from "#components/content/MermaidViewer.svelte";
   import CheckIcon from "#components/icon/Check.svelte";
   import CopyIcon from "#components/icon/Copy.svelte";
+  import { copyToClipboard } from "#lib/client/clipboard.js";
   import { mount, onMount, tick, unmount } from "svelte";
 
   const LANG_MAP: Record<string, string> = {
@@ -139,36 +140,33 @@
         });
 
         copyBtn.addEventListener("click", async () => {
-          try {
-            const lines = code.querySelectorAll(".code-line");
-            let text = "";
-            if (lines.length > 0) {
-              text = Array.from(lines)
-                .map((l) => (l as HTMLElement).innerText || l.textContent || "")
-                .join("\n");
-            } else {
-              text = code.innerText || code.textContent || "";
-            }
+          const lines = code.querySelectorAll(".code-line");
+          const text =
+            lines.length > 0
+              ? Array.from(lines)
+                  .map(
+                    (l) => (l as HTMLElement).innerText || l.textContent || "",
+                  )
+                  .join("\n")
+              : code.innerText || code.textContent || "";
 
-            await navigator.clipboard.writeText(text);
+          const copied = await copyToClipboard(text);
+          if (!copied) return;
 
+          unmount(iconComponent);
+          iconComponent = mount(CheckIcon, {
+            target: copyBtn,
+            props: { class: "h-5 w-5 text-slate-900" },
+          });
+          copyBtn.classList.add("copied");
+          setTimeout(() => {
             unmount(iconComponent);
-            iconComponent = mount(CheckIcon, {
+            iconComponent = mount(CopyIcon, {
               target: copyBtn,
-              props: { class: "h-5 w-5 text-slate-900" },
+              props: { class: "h-5 w-5" },
             });
-            copyBtn.classList.add("copied");
-            setTimeout(() => {
-              unmount(iconComponent);
-              iconComponent = mount(CopyIcon, {
-                target: copyBtn,
-                props: { class: "h-5 w-5" },
-              });
-              copyBtn.classList.remove("copied");
-            }, 2000);
-          } catch (err) {
-            console.error("Failed to copy code: ", err);
-          }
+            copyBtn.classList.remove("copied");
+          }, 2000);
         });
 
         container.appendChild(copyBtn);

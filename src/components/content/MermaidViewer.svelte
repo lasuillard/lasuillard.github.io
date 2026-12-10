@@ -7,7 +7,8 @@
   import ChevronUpIcon from "#components/icon/ChevronUp.svelte";
   import MagnifyingGlassMinusIcon from "#components/icon/MagnifyingGlassMinus.svelte";
   import MagnifyingGlassPlusIcon from "#components/icon/MagnifyingGlassPlus.svelte";
-  import { currentTheme, Theme } from "#lib/theme.js";
+  import { renderMermaid } from "#lib/client/mermaid.js";
+  import { themeStore } from "#lib/stores/theme.svelte.js";
   import {
     MermaidViewportController,
     type WheelModifier,
@@ -46,31 +47,20 @@
   let renderCount = 0;
 
   $effect(() => {
-    const theme = $currentTheme === Theme.Dark ? "dark" : "default";
+    const theme = themeStore.current;
     const trimmed = code.trim();
     if (!trimmed) return;
 
     let cancelled = false;
     const currentRender = ++renderCount;
 
-    import("mermaid").then(async ({ default: mermaid }) => {
-      try {
-        mermaid.initialize({
-          startOnLoad: false,
-          suppressErrorRendering: true,
-          theme,
-        });
-        const { svg } = await mermaid.render(
-          `${instanceId}-${currentRender}`,
-          trimmed,
-        );
-        if (!cancelled) {
+    renderMermaid(`${instanceId}-${currentRender}`, trimmed, theme).then(
+      (svg) => {
+        if (!cancelled && svg) {
           svgHtml = svg;
         }
-      } catch (e) {
-        console.debug("Mermaid failed to render", e);
-      }
-    });
+      },
+    );
 
     return () => {
       cancelled = true;
