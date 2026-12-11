@@ -5,8 +5,8 @@ import { Theme } from "#lib/theme.js";
 import { fireEvent, render, waitFor } from "@testing-library/svelte";
 import mermaid from "mermaid";
 import { tick } from "svelte";
-import { afterEach, beforeEach, describe, expect, vi } from "vitest";
-import { it } from "../../_helpers/vitest";
+import { beforeEach, describe, expect, vi } from "vitest";
+import { it } from "../../../tests/_helpers/vitest";
 
 vi.mock("mermaid", () => ({
   default: {
@@ -21,10 +21,6 @@ beforeEach(() => {
     svg: '<svg data-testid="mock-mermaid-svg"><g></g></svg>',
     diagramType: "flowchart",
   });
-});
-
-afterEach(() => {
-  themeStore.reset();
 });
 
 describe("MermaidViewer", () => {

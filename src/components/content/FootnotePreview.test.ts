@@ -27,9 +27,6 @@ describe("FootnotePreview", () => {
 
   afterEach(() => {
     host.remove();
-    vi.clearAllTimers();
-    vi.useRealTimers();
-    vi.restoreAllMocks();
   });
 
   it("shows tooltip without backref on hover, keeps open while hovering tooltip, and hides after grace delay", async () => {
@@ -121,6 +118,7 @@ describe("FootnotePreview", () => {
   });
 
   it("cleans up timers, portaled tooltip, and event listeners on unmount", async () => {
+    const setTimeoutSpy = vi.spyOn(globalThis, "setTimeout");
     const clearTimeoutSpy = vi.spyOn(globalThis, "clearTimeout");
     const { queryByRole, unmount } = render(FootnotePreview, {
       refs: [refLink],
@@ -130,12 +128,22 @@ describe("FootnotePreview", () => {
     expect(queryByRole("tooltip")).toBeTruthy();
 
     // Schedule a pending hide timer before unmounting
-    await fireEvent.mouseLeave(refLink);
+    setTimeoutSpy.mockClear();
     clearTimeoutSpy.mockClear();
+    await fireEvent.mouseLeave(refLink);
+    const hideTimerIdx = setTimeoutSpy.mock.calls.findIndex(
+      ([, delay]) => delay === 150,
+    );
+    expect(hideTimerIdx).toBeGreaterThanOrEqual(0);
+    const hideTimerId = setTimeoutSpy.mock.results[hideTimerIdx].value;
 
     unmount();
 
-    expect(clearTimeoutSpy).toHaveBeenCalled();
+    expect(clearTimeoutSpy).toHaveBeenCalledWith(hideTimerId);
+    expect(document.querySelector('[role="tooltip"]')).toBeNull();
+
+    vi.advanceTimersByTime(200);
+    await tick();
     expect(document.querySelector('[role="tooltip"]')).toBeNull();
 
     // Listeners were removed so subsequent events do not re-open the tooltip

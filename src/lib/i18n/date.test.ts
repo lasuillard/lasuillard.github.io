@@ -3,7 +3,7 @@ import {
   formatPublishedDate,
   formatRelativeDate,
 } from "#lib/i18n/date.js";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 describe("formatDate", () => {
   const sampleDate = new Date("2026-03-15T12:00:00+09:00");
@@ -20,10 +20,6 @@ describe("formatDate", () => {
 });
 
 describe("formatRelativeDate", () => {
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
   it('returns "오늘" when dates are on the same day', () => {
     const now = new Date("2026-03-20T15:00:00Z");
     const target = new Date("2026-03-20T09:00:00Z");
@@ -51,10 +47,6 @@ describe("formatRelativeDate", () => {
 });
 
 describe("formatPublishedDate", () => {
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
   it("combines relative and long absolute date formats", () => {
     const base = new Date("2026-03-20T12:00:00+09:00");
     const published = new Date("2026-03-15T12:00:00+09:00");

@@ -5,7 +5,7 @@ import { PostSchema, type Post } from "#lib/post.js";
 import { searchService } from "#lib/services/search.js";
 import { fireEvent, render } from "@testing-library/svelte";
 import { tick } from "svelte";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("$app/navigation", () => ({
   goto: vi.fn(),
@@ -66,13 +66,6 @@ describe("Search", () => {
     ) {
       this.removeAttribute("open");
     });
-  });
-
-  afterEach(() => {
-    searchService.reset();
-    vi.clearAllTimers();
-    vi.useRealTimers();
-    vi.restoreAllMocks();
   });
 
   it("opens modal via trigger button and displays empty state prompt initially", async () => {

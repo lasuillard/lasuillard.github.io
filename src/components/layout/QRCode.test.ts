@@ -4,7 +4,7 @@ import { copyToClipboard } from "#lib/client/clipboard.js";
 import { fireEvent, render } from "@testing-library/svelte";
 import QRCodeLibrary from "qrcode";
 import { tick } from "svelte";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("qrcode", () => ({
   default: {
@@ -33,12 +33,6 @@ describe("QRCode", () => {
         callback?.(null);
       },
     );
-  });
-
-  afterEach(() => {
-    vi.clearAllTimers();
-    vi.useRealTimers();
-    vi.restoreAllMocks();
   });
 
   it("transitions data-copied to true on copy click and resets after 2 seconds", async () => {

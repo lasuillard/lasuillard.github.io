@@ -1,3 +1,5 @@
+import { searchService } from "#lib/services/search.js";
+import { themeStore } from "#lib/stores/theme.svelte.js";
 import { cleanup } from "@testing-library/svelte";
 import { afterEach, beforeEach, vi } from "vitest";
 
@@ -12,7 +14,14 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  if (vi.isFakeTimers()) {
+    vi.clearAllTimers();
+    vi.useRealTimers();
+  }
+  themeStore.reset();
+  searchService.reset();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   vi.clearAllMocks();
   cleanup();
 });

@@ -2,7 +2,7 @@
   import {
     calculateFootnotePosition,
     FOOTNOTE_POPOVER_DEFAULTS,
-  } from "#lib/footnote-position.js";
+  } from "./footnote-preview.js";
 
   interface Props {
     refs: HTMLAnchorElement[];

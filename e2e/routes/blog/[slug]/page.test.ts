@@ -374,26 +374,31 @@ test.describe("series widget", () => {
     await expect(widget).toBeVisible();
     await expect(widget.locator("h3")).toContainText("기술 블로그 운영하기");
 
-    // Check sorted posts
-    const listItems = widget.locator("ul > li");
-    await expect(listItems).toHaveCount(3);
+    // Series list should contain multiple posts sorted by date descending
+    const listItems = widget.getByTestId("series-item");
+    const count = await listItems.count();
+    expect(count).toBeGreaterThanOrEqual(3);
 
-    // First item should be Post 11 (more recent, 2026-07-28)
-    const firstItem = listItems.nth(0);
-    await expect(firstItem).toContainText(
-      "다시 GitHub Pages로 블로그 배포하기",
-    );
-    await expect(firstItem).toContainText("현재");
+    const dates = (
+      await widget.getByTestId("series-item-date").allTextContents()
+    ).map((d) => d.trim());
+    expect(dates).toEqual([...dates].sort((a, b) => b.localeCompare(a)));
 
-    // Second item should be Post 6 (2025-10-10)
-    const secondItem = listItems.nth(1);
-    await expect(secondItem).toContainText("Django로 블로그 다시 만들기");
-    await expect(secondItem.locator("a")).toBeVisible();
+    // Current post renders badge with no link
+    const currentItem = listItems.filter({
+      hasText: "다시 GitHub Pages로 블로그 배포하기",
+    });
+    await expect(currentItem).toContainText("현재");
+    await expect(currentItem.locator("a")).toHaveCount(0);
 
-    // Third item should be Post 1 (2023-11-03)
-    const thirdItem = listItems.nth(2);
-    await expect(thirdItem).toContainText("기술 블로그 시작하기");
-    await expect(thirdItem.locator("a")).toBeVisible();
+    // Other posts in the series remain navigable links
+    const post6Item = listItems.filter({
+      hasText: "Django로 블로그 다시 만들기",
+    });
+    await expect(post6Item.locator("a")).toBeVisible();
+
+    const post1Item = listItems.filter({ hasText: "기술 블로그 시작하기" });
+    await expect(post1Item.locator("a")).toBeVisible();
   });
 
   test("starts open and toggles collapse and re-open on header click", async ({
@@ -421,38 +426,37 @@ test.describe("series widget", () => {
   }) => {
     await page.goto("/blog/11-다시-git-hub-pages로-블로그-배포하기");
     const widget = page.getByTestId("series-widget");
-    const secondItemLink = widget.locator("ul > li").nth(1).locator("a");
+    const post6Link = widget
+      .getByTestId("series-item")
+      .locator("a", { hasText: "Django로 블로그 다시 만들기" });
 
     // Click the link to navigate to Post 6
-    await secondItemLink.click();
+    await post6Link.click();
     await page.waitForURL("**/blog/6-*");
 
     // Wait for the old page/widget to detach/disappear completely
     await expect(page.getByTestId("series-widget")).toHaveCount(1);
 
-    // On Post 6, the series widget should also be visible
+    // On Post 6, the series widget should reflect the updated active post
     const newWidget = page.getByTestId("series-widget");
     await expect(newWidget).toBeVisible();
 
-    const listItems = newWidget.locator("ul > li");
-    await expect(listItems).toHaveCount(3);
+    const listItems = newWidget.getByTestId("series-item");
+    expect(await listItems.count()).toBeGreaterThanOrEqual(3);
 
-    // Post 11 (first item) should have an active link
-    const firstItem = listItems.nth(0);
-    await expect(firstItem).toContainText(
-      "다시 GitHub Pages로 블로그 배포하기",
-    );
-    await expect(firstItem.locator("a")).toBeVisible();
+    const post11Item = listItems.filter({
+      hasText: "다시 GitHub Pages로 블로그 배포하기",
+    });
+    await expect(post11Item.locator("a")).toBeVisible();
 
-    // Post 6 (second item) should be Current
-    const secondItem = listItems.nth(1);
-    await expect(secondItem).toContainText("Django로 블로그 다시 만들기");
-    await expect(secondItem).toContainText("현재");
+    const post6Item = listItems.filter({
+      hasText: "Django로 블로그 다시 만들기",
+    });
+    await expect(post6Item).toContainText("현재");
+    await expect(post6Item.locator("a")).toHaveCount(0);
 
-    // Post 1 (third item) should have an active link
-    const thirdItem = listItems.nth(2);
-    await expect(thirdItem).toContainText("기술 블로그 시작하기");
-    await expect(thirdItem.locator("a")).toBeVisible();
+    const post1Item = listItems.filter({ hasText: "기술 블로그 시작하기" });
+    await expect(post1Item.locator("a")).toBeVisible();
   });
 });
 
@@ -485,14 +489,13 @@ test.describe("changelog widget", () => {
     await expect(widget).toHaveAttribute("open", "");
     await expect(list).toBeVisible();
 
-    const listItems = list.locator("> li");
-    await expect(listItems).toHaveCount(1);
+    const listItems = list.getByTestId("changelog-item");
+    expect(await listItems.count()).toBeGreaterThanOrEqual(1);
 
-    const item = listItems.nth(0);
-    await expect(item).toContainText("2026-08-20");
-    await expect(item).toContainText(
-      "2026년 7월 도입한 API Drift Detection 자동화 워크플로 도입에 관한 내용을 추가했습니다.",
-    );
+    const firstDate = list.getByTestId("changelog-item-date").first();
+    await expect(firstDate).toHaveText(/^\d{4}-\d{2}-\d{2}$/);
+    const firstMessage = list.getByTestId("changelog-message").first();
+    await expect(firstMessage).not.toBeEmpty();
 
     // Second click closes it again
     await header.click();

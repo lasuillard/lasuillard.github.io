@@ -7,7 +7,7 @@ import {
 import { createSearchService } from "#lib/services/search.js";
 import { createSearchStore } from "#lib/stores/search.svelte.js";
 import MiniSearch from "minisearch";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 /**
  * Create a validated test post fixture.
@@ -42,10 +42,6 @@ function createSerializedIndex(posts = [createTestPost()]) {
 }
 
 describe("createSearchService", () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
   it("fetches and deserializes a valid prebuilt search index (serializationVersion: 2)", async () => {
     const serialized = createSerializedIndex();
     expect(serialized.serializationVersion).toBe(2);
@@ -193,5 +189,67 @@ describe("createSearchService", () => {
 
     expect(store.status).toBe("idle");
     expect(store.engine).toBeUndefined();
+  });
+
+  it("ignores stale in-flight init completion when loadFromPosts supersedes it", async () => {
+    const prebuilt = createSerializedIndex([
+      createTestPost("1", "Prebuilt legacy content."),
+    ]);
+    const dynamicPost = createTestPost("99", "Fresh dynamic content.");
+
+    let resolveFetch: ((res: Response) => void) | undefined;
+    const mockFetch = vi.fn<typeof fetch>(
+      () =>
+        new Promise((resolve) => {
+          resolveFetch = resolve;
+        }),
+    );
+
+    const store = createSearchStore();
+    const service = createSearchService({ store, fetch: mockFetch });
+
+    const pendingInit = service.init();
+    expect(store.status).toBe("loading");
+
+    const dynamicEngine = await service.loadFromPosts([dynamicPost]);
+    expect(store.status).toBe("ready");
+    expect(store.engine).toBe(dynamicEngine);
+
+    resolveFetch?.({
+      ok: true,
+      json: async () => prebuilt,
+    } as Response);
+    await pendingInit;
+
+    expect(store.status).toBe("ready");
+    expect(store.engine).toBe(dynamicEngine);
+    expect(store.engine?.search("Fresh")).toHaveLength(1);
+    expect(store.engine?.search("Prebuilt")).toHaveLength(0);
+  });
+
+  it("handles fetch network rejection and shares fallback engine across concurrent callers", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    let rejectFetch: ((reason?: unknown) => void) | undefined;
+    const mockFetch = vi.fn<typeof fetch>(
+      () =>
+        new Promise((_, reject) => {
+          rejectFetch = reject;
+        }),
+    );
+
+    const store = createSearchStore();
+    const service = createSearchService({ store, fetch: mockFetch });
+
+    const first = service.init();
+    const second = service.init();
+    expect(first).toBe(second);
+
+    rejectFetch?.(new TypeError("Failed to fetch"));
+    const [firstFallback, secondFallback] = await Promise.all([first, second]);
+
+    expect(firstFallback).toBe(secondFallback);
+    expect(firstFallback.documentCount).toBe(0);
+    expect(store.status).toBe("error");
+    expect(store.error).toBeInstanceOf(TypeError);
   });
 });

@@ -3,7 +3,7 @@ import CodeBlock from "#components/content/CodeBlock.svelte";
 import { copyToClipboard } from "#lib/client/clipboard.js";
 import { fireEvent, render } from "@testing-library/svelte";
 import { tick } from "svelte";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("#lib/client/clipboard.js", () => ({
   copyToClipboard: vi.fn(),
@@ -24,12 +24,6 @@ describe("CodeBlock", () => {
     vi.useFakeTimers();
     vi.mocked(copyToClipboard).mockReset();
     vi.mocked(copyToClipboard).mockResolvedValue(true);
-  });
-
-  afterEach(() => {
-    vi.clearAllTimers();
-    vi.useRealTimers();
-    vi.restoreAllMocks();
   });
 
   it.each([

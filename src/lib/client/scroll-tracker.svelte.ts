@@ -251,7 +251,7 @@ function setupInterruptListeners(cancelScroll: () => void) {
     once: true,
     passive: true,
   });
-  window.addEventListener("keydown", onKeydown, { once: true, passive: true });
+  window.addEventListener("keydown", onKeydown, { passive: true });
 
   return () => {
     window.removeEventListener("wheel", cancelScroll);

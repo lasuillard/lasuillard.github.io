@@ -1,12 +1,8 @@
 import { createThemeStore, themeStore } from "#lib/stores/theme.svelte.js";
 import { Theme } from "#lib/theme.js";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 describe("createThemeStore", () => {
-  afterEach(() => {
-    themeStore.reset();
-  });
-
   it("defaults to Theme.Light", () => {
     const store = createThemeStore();
     expect(store.current).toBe(Theme.Light);

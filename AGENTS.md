@@ -31,11 +31,11 @@ A task is complete when ALL of the following pass:
 - Run `npm run lint && npm run check` or rely on `pre-commit` hooks after every file change
 - Format with `npm run fmt` before committing
 - Use TypeScript and Svelte 5 runes ($state, $derived, $props, etc.)
-- Write tests for new behavior in `tests/` using Vitest
+- Write co-located Vitest tests next to source files in `src/` (`*.test.ts`; omit leading `+` in `src/routes/`, e.g. `server.test.ts`, `page.server.test.ts`)
 - For UI changes, add Playwright tests in `e2e/routes/`
 - Follow Tailwind/DaisyUI components for styling
 - To debug a specific test: `npm run test --testNamePattern "<test name pattern>"`
-- To run a single test file: `npm run test --run tests/path/to/file.test.ts`
+- To run a single test file: `npm run test --run src/path/to/file.test.ts`
 - Never create new blog posts or modify existing post metadata on your own (e.g., for test fixtures). Instead, request the user to do so.
 - Use Korean for all user-facing text (UI labels, messages, placeholders, etc.). Only translate user-facing text in source code.
 - Use Heroicons via `svelte-heros-v2` for standard UI icons (default `outline` variation; pass `color` and `strokeWidth` props instead of raw SVG attributes). Only add custom SVG icon components under `src/components/icon/` for brand or non-Heroicon icons (e.g., GitHub, Gmail, LinkedIn).
@@ -55,8 +55,8 @@ ESLint `no-restricted-imports` rules enforce strict separation across modules:
 
 ### 3-Tier Testing Rules
 
-- **Unit tests** (`tests/lib/`, `tests/routes/{rss,api,**/page.server}` — Node env): Test pure core logic, ephemeral stores, DI-mocked services, client controllers, and server loaders.
-- **Component tests** (`tests/components/`, `tests/routes/blog/` — `happy-dom` env): Test internal state transitions and semantic accessibility hooks (`aria-current`, `aria-selected`, `role`, `data-copied`) only — never assert Tailwind/CSS classes, inline styles, or raw HTML snapshots.
+- **Unit tests** (`src/lib/` excluding `client/`, `src/hooks.client.test.ts`, `src/routes/**/{server,page.server}.test.ts`, pure helper tests in `src/components/content/` — Node env): Test pure core logic, ephemeral stores, DI-mocked services, and server loaders.
+- **Component & client tests** (`src/components/`, `src/lib/client/`, `src/routes/` UI tests — `happy-dom` env): Test internal state transitions, client browser adapters, and semantic accessibility hooks (`aria-current`, `aria-selected`, `role`, `data-copied`) only — never assert Tailwind/CSS classes, inline styles, or raw HTML snapshots.
 - **E2E tests** (`e2e/routes/` — Playwright across Mobile L, Tablet, Desktop): Test real-browser user behaviors, end-to-end flows, and visual regressions (stub external third-party widgets like `utteranc.es` deterministically via `e2e/helpers.ts`).
 
 ## When Reviewing Code

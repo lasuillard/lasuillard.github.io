@@ -1,16 +1,12 @@
 // @vitest-environment happy-dom
 import ChangelogWidget from "#routes/blog/[slug]/ChangelogWidget.svelte";
 import { fireEvent, render } from "@testing-library/svelte";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 describe("ChangelogWidget", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-03-20T12:00:00+09:00"));
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
   });
 
   it("renders changelog entries in descending chronological order and badges only the latest", () => {

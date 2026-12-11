@@ -143,6 +143,12 @@ describe("createThemeService", () => {
     expect(store.current).toBe(Theme.Dark);
     expect(applyThemeToDocument).toHaveBeenLastCalledWith(Theme.Dark);
     expect(storage.setItem).not.toHaveBeenCalled();
+
+    // Invalid theme updates from external listeners must be ignored
+    const callCountBeforeInvalid = applyThemeToDocument.mock.calls.length;
+    storageCallback?.("invalid-theme" as Theme);
+    expect(store.current).toBe(Theme.Dark);
+    expect(applyThemeToDocument).toHaveBeenCalledTimes(callCountBeforeInvalid);
   });
 
   it("setTheme updates store, applies to document, and persists JSON-serialized theme", () => {

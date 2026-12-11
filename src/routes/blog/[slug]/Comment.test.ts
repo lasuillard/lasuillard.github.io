@@ -5,17 +5,9 @@ import { Theme } from "#lib/theme.js";
 import Comment from "#routes/blog/[slug]/Comment.svelte";
 import { render } from "@testing-library/svelte";
 import { tick } from "svelte";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 describe("Comment", () => {
-  beforeEach(() => {
-    themeStore.reset();
-  });
-
-  afterEach(() => {
-    themeStore.reset();
-  });
-
   it("mounts utterances script with expected attributes and defaults to github-light", () => {
     const { getByTestId } = render(Comment);
     const container = getByTestId("utterances");

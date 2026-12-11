@@ -5,8 +5,8 @@ import { themeStore } from "#lib/stores/theme.svelte.js";
 import { Theme } from "#lib/theme.js";
 import { render } from "@testing-library/svelte";
 import { tick } from "svelte";
-import { afterEach, beforeEach, describe, expect, vi } from "vitest";
-import { it } from "../../_helpers/vitest";
+import { beforeEach, describe, expect, vi } from "vitest";
+import { it } from "../../../tests/_helpers/vitest";
 
 vi.mock("#lib/services/theme.js", () => ({
   themeService: {
@@ -22,10 +22,6 @@ describe("ThemeSelect", () => {
       themeStore.set(next);
       return next;
     });
-  });
-
-  afterEach(() => {
-    themeStore.reset();
   });
 
   it("reflects initial themeStore state and toggles via themeService.toggleTheme()", async ({

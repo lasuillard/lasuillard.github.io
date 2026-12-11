@@ -49,7 +49,6 @@ describe("ScrollTracker", () => {
   });
 
   afterEach(() => {
-    vi.useRealTimers();
     container.remove();
     window.history.replaceState({}, "", "/");
   });
@@ -186,5 +185,122 @@ describe("ScrollTracker", () => {
 
     expect(scrollIntoView).not.toHaveBeenCalled();
     tracker.destroy();
+  });
+
+  it("cancels initial hash scroll on touchstart or scroll navigation keys while ignoring other keys", async () => {
+    window.history.replaceState({}, "", "/blog/test#details");
+    const img = document.createElement("img");
+    Object.defineProperty(img, "complete", { value: false });
+    container.appendChild(img);
+
+    const targetHeading = container.querySelector("#details") as HTMLElement;
+    const scrollIntoView = vi.fn();
+    targetHeading.scrollIntoView = scrollIntoView;
+
+    const tracker = new ScrollTracker();
+    tracker.init(container);
+    await tick();
+
+    // Unrelated key does not cancel pending scroll
+    window.dispatchEvent(new KeyboardEvent("keydown", { code: "KeyA" }));
+    expect(tracker.initialScrollDone).toBe(false);
+
+    // ArrowDown interrupts pending scroll
+    window.dispatchEvent(new KeyboardEvent("keydown", { code: "ArrowDown" }));
+    expect(tracker.initialScrollDone).toBe(true);
+
+    vi.advanceTimersByTime(2000);
+    await Promise.resolve();
+    expect(scrollIntoView).not.toHaveBeenCalled();
+    tracker.destroy();
+
+    // touchstart also interrupts
+    const tracker2 = new ScrollTracker();
+    tracker2.init(container);
+    await tick();
+    window.dispatchEvent(new Event("touchstart"));
+    expect(tracker2.initialScrollDone).toBe(true);
+
+    vi.advanceTimersByTime(2000);
+    await Promise.resolve();
+    expect(scrollIntoView).not.toHaveBeenCalled();
+    tracker2.destroy();
+  });
+
+  it("waits for utterances resize message from utteranc.es origin before scrolling", async () => {
+    window.history.replaceState({}, "", "/blog/test#details");
+    const utterancesEl = document.createElement("div");
+    utterancesEl.setAttribute("data-testid", "utterances");
+    document.body.appendChild(utterancesEl);
+
+    const targetHeading = container.querySelector("#details") as HTMLElement;
+    const scrollIntoView = vi.fn();
+    targetHeading.scrollIntoView = scrollIntoView;
+
+    const tracker = new ScrollTracker();
+    try {
+      tracker.init(container);
+      await tick();
+
+      // Messages from other origins do not trigger scroll immediately
+      window.dispatchEvent(
+        new MessageEvent("message", {
+          origin: "https://evil.example",
+          data: { type: "resize", height: 200 },
+        }),
+      );
+      await Promise.resolve();
+      expect(scrollIntoView).not.toHaveBeenCalled();
+
+      // Valid utteranc.es resize message resolves waitForUtterances and triggers scroll
+      window.dispatchEvent(
+        new MessageEvent("message", {
+          origin: "https://utteranc.es",
+          data: { type: "resize", height: 200 },
+        }),
+      );
+      await Promise.resolve();
+      await Promise.resolve();
+      await Promise.resolve();
+
+      expect(scrollIntoView).toHaveBeenCalledWith({ behavior: "smooth" });
+    } finally {
+      tracker.destroy();
+      utterancesEl.remove();
+    }
+  });
+
+  it("ignores repeated init calls after initialScrollDone and clears click timer on rapid clicks or destroy", () => {
+    const clearTimeoutSpy = vi.spyOn(globalThis, "clearTimeout");
+    const tracker = new ScrollTracker();
+    tracker.init(container);
+    expect(observeSpy).toHaveBeenCalledTimes(2);
+
+    // Calling init again once initialScrollDone is true is a no-op
+    tracker.init(container);
+    expect(observeSpy).toHaveBeenCalledTimes(2);
+
+    const targetHeading = container.querySelector("#details") as HTMLElement;
+    targetHeading.scrollIntoView = vi.fn();
+    const anchor = container.querySelector("#link-details") as HTMLElement;
+
+    const click1 = new MouseEvent("click", { bubbles: true, cancelable: true });
+    Object.defineProperty(click1, "target", { value: anchor });
+    tracker.handleAnchorClick(click1);
+
+    vi.advanceTimersByTime(500);
+    clearTimeoutSpy.mockClear();
+
+    const click2 = new MouseEvent("click", { bubbles: true, cancelable: true });
+    Object.defineProperty(click2, "target", { value: anchor });
+    tracker.handleAnchorClick(click2);
+    expect(clearTimeoutSpy).toHaveBeenCalledTimes(1);
+
+    vi.advanceTimersByTime(600);
+    expect(tracker.isClickScrolling).toBe(true);
+
+    clearTimeoutSpy.mockClear();
+    tracker.destroy();
+    expect(clearTimeoutSpy).toHaveBeenCalledTimes(1);
   });
 });

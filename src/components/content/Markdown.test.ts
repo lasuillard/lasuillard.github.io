@@ -5,7 +5,7 @@ import { render as renderMarkdown } from "#lib/markdown.js";
 import { fireEvent, render, waitFor } from "@testing-library/svelte";
 import mermaid from "mermaid";
 import { createRawSnippet, tick } from "svelte";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("mermaid", () => ({
   default: {
@@ -25,10 +25,6 @@ describe("Markdown", () => {
       diagramType: "flowchart",
     });
     vi.mocked(copyToClipboard).mockResolvedValue(true);
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
   });
 
   it("renders pre-parsed HTML content directly", () => {

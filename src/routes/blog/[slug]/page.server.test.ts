@@ -3,7 +3,7 @@ import { PostSchema, type Post } from "#lib/post.js";
 import { postRepository } from "#lib/server/post.js";
 import { entries, load } from "#routes/blog/[slug]/+page.server.js";
 import { isHttpError } from "@sveltejs/kit";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 const standalonePost: Post = PostSchema.parse({
   metadata: {
@@ -44,10 +44,6 @@ const seriesPostB: Post = PostSchema.parse({
 });
 
 describe("blog/[slug]/+page.server.ts", () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
   describe("entries", () => {
     it("generates deduplicated id-slug entry objects for all posts", async () => {
       vi.spyOn(postRepository, "getAllPosts").mockResolvedValue([
@@ -98,9 +94,23 @@ describe("blog/[slug]/+page.server.ts", () => {
     });
 
     it("loads sibling posts in the same series when metadata.series is defined", async () => {
+      const otherSeriesPost: Post = PostSchema.parse({
+        metadata: {
+          id: "4",
+          slug: "other-series-post",
+          title: "Other Series Post",
+          publicationDate: "2025-04-01",
+          summary: "Unrelated series",
+          tags: ["series"],
+          series: "Other Series",
+        },
+        content: "Other",
+      });
+
       vi.spyOn(postRepository, "findPostById").mockResolvedValue(seriesPostA);
       vi.spyOn(postRepository, "getAllPosts").mockResolvedValue([
         standalonePost,
+        otherSeriesPost,
         seriesPostA,
         seriesPostB,
       ]);

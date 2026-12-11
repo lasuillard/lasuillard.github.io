@@ -3,7 +3,7 @@ import { SEARCH_INDEX_OPTIONS, type SearchDocument } from "#lib/search.js";
 import { postRepository } from "#lib/server/post.js";
 import { GET, prerender } from "#routes/api/search-index/+server.js";
 import MiniSearch, { type AsPlainObject } from "minisearch";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 const samplePosts: Post[] = [
   PostSchema.parse({
@@ -31,10 +31,6 @@ const samplePosts: Post[] = [
 ];
 
 describe("GET /api/search-index", () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
   it("is configured for prerendering", () => {
     expect(prerender).toBe(true);
   });

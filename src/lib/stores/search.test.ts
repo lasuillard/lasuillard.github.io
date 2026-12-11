@@ -1,13 +1,9 @@
 import { SEARCH_INDEX_OPTIONS, type SearchDocument } from "#lib/search.js";
 import { createSearchStore, searchStore } from "#lib/stores/search.svelte.js";
 import MiniSearch from "minisearch";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 describe("createSearchStore", () => {
-  afterEach(() => {
-    searchStore.reset();
-  });
-
   it("initializes in idle state with no engine or error", () => {
     const store = createSearchStore();
     expect(store.status).toBe("idle");
