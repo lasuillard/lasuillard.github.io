@@ -20,7 +20,7 @@ export const load: PageServerLoad = async ({ params }) => {
 
   const post = await postRepository.findPostById(id);
   if (!post) {
-    throw error(404, { message: m.error.postNotFound });
+    error(404, m.error.postNotFound);
   }
 
   const { metadata, content } = post;

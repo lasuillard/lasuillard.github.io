@@ -80,6 +80,7 @@
       </div>
       <button
         class="btn btn-xs btn-circle btn-ghost"
+        data-copied={copied ? "true" : "false"}
         onclick={handleCopy}
         aria-label={m.header.copyUrlLabel}
       >

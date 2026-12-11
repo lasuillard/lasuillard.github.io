@@ -82,6 +82,9 @@
                   <a
                     class="text-base font-semibold transition-colors"
                     class:active={currentPath === link.href}
+                    aria-current={currentPath === link.href
+                      ? "page"
+                      : undefined}
                     href={link.href}
                   >
                     {link.name}
@@ -138,6 +141,7 @@
               <a
                 class="mx-auto w-fit"
                 class:active={currentPath === link.href}
+                aria-current={currentPath === link.href ? "page" : undefined}
                 href={link.href}
                 onclick={() => (drawerOpen = false)}
               >

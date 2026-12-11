@@ -1,4 +1,3 @@
-// @vitest-environment happy-dom
 import { PostSchema } from "#lib/post.js";
 import {
   cleanMarkdown,
@@ -26,11 +25,15 @@ function buildEngine(
 }
 
 describe("cleanMarkdown", () => {
-  it("removes markdown styling and HTML tags", () => {
+  it("removes markdown styling and HTML tags while preserving code and table text", () => {
     const raw =
-      '### Title\nThis is a [test](link) with <img src="img.png" /> and `code`.';
-    const expected = "Title This is a test with and code.";
-    expect(cleanMarkdown(raw)).toBe(expected);
+      '### Title\nThis is a [test](link) with <img src="img.png" /> and `code`.\n\n| ColA | ColB |\n| --- | --- |\n| Val1 | Val2 |';
+    const cleaned = cleanMarkdown(raw);
+    expect(cleaned).toContain("Title This is a test with and code.");
+    expect(cleaned).toContain("ColA");
+    expect(cleaned).toContain("Val2");
+    expect(cleaned).not.toContain("###");
+    expect(cleaned).not.toContain("<img");
   });
 });
 
@@ -89,6 +92,15 @@ describe("getExcerpt", () => {
     expect(getExcerpt("a".repeat(20), [], 10)).toBe("a".repeat(10) + "...");
   });
 
+  it("falls back to leading slice when terms do not match content", () => {
+    expect(getExcerpt("Short body text", ["missing"], 50)).toBe(
+      "Short body text",
+    );
+    expect(getExcerpt("x".repeat(30), ["missing"], 12)).toBe(
+      "x".repeat(12) + "...",
+    );
+  });
+
   it("extracts excerpt and highlights matched terms with mark tags", () => {
     const raw =
       "### Title\nThis is a sample markdown post containing special term inside content.";
@@ -104,54 +116,148 @@ describe("getExcerpt", () => {
     expect(excerpt).toContain('<mark class="search-highlight">target</mark>');
   });
 
-  it("centers window around match with leading and trailing ellipses when truncated", () => {
+  it("escapes regex metacharacters when highlighting terms", () => {
+    const raw = "Learn C++ and node.js [v24] quickly.";
+    const excerpt = getExcerpt(raw, ["C++", "node.js", "[v24]"]);
+    expect(excerpt).toContain('<mark class="search-highlight">C++</mark>');
+    expect(excerpt).toContain('<mark class="search-highlight">node.js</mark>');
+    expect(excerpt).toContain('<mark class="search-highlight">[v24]</mark>');
+  });
+
+  it("highlights longest overlapping term first and anchors window to earliest match", () => {
+    const raw = "First alpha appears before foobar in this sentence.";
+    const excerpt = getExcerpt(raw, ["foo", "foobar", "alpha"]);
+    expect(excerpt).toContain('<mark class="search-highlight">foobar</mark>');
+    expect(excerpt).toContain('<mark class="search-highlight">alpha</mark>');
+    expect(excerpt.startsWith("...")).toBe(false);
+  });
+
+  it("applies leading and trailing ellipses accurately based on window bounds", () => {
     const prefix = "prefix ".repeat(20);
     const suffix = " suffix".repeat(20);
-    const excerpt = getExcerpt(`${prefix}needle${suffix}`, ["needle"], 60);
-    expect(excerpt.startsWith("...")).toBe(true);
-    expect(excerpt.endsWith("...")).toBe(true);
-    expect(excerpt).toContain('<mark class="search-highlight">needle</mark>');
+
+    // Middle match -> both leading and trailing ellipses
+    const middle = getExcerpt(`${prefix}needle${suffix}`, ["needle"], 60);
+    expect(middle.startsWith("...")).toBe(true);
+    expect(middle.endsWith("...")).toBe(true);
+    expect(middle).toContain('<mark class="search-highlight">needle</mark>');
+
+    // Near start -> no leading ellipsis, only trailing ellipsis
+    const start = getExcerpt(`needle${suffix}`, ["needle"], 40);
+    expect(start.startsWith("...")).toBe(false);
+    expect(start.endsWith("...")).toBe(true);
+
+    // Near end -> leading ellipsis, no trailing ellipsis
+    const end = getExcerpt(`${prefix}needle`, ["needle"], 80);
+    expect(end.startsWith("...")).toBe(true);
+    expect(end.endsWith("...")).toBe(false);
   });
 });
 
 describe("performSearch", () => {
-  it("performs search, sorts by score then publicationDate desc, and respects limit", () => {
+  it("sorts by score desc, publicationDate desc, then title asc and respects limit", () => {
     const posts = [
       PostSchema.parse({
         metadata: {
           id: "1",
           slug: "post-1",
-          title: "First Post",
+          title: "Beta Post",
           publicationDate: new Date("2024-01-01"),
           preview: "/preview.png",
           summary: "summary 1",
           tags: ["svelte"],
         },
-        content: "Svelte kit web application",
+        content: "Svelte guide",
       }),
       PostSchema.parse({
         metadata: {
           id: "2",
           slug: "post-2",
-          title: "Second Post",
-          publicationDate: new Date("2024-01-02"),
+          title: "Alpha Post",
+          publicationDate: new Date("2024-01-01"),
           preview: "/preview.png",
           summary: "summary 2",
           tags: ["svelte"],
         },
-        content: "Svelte framework guide",
+        content: "Svelte guide",
+      }),
+      PostSchema.parse({
+        metadata: {
+          id: "3",
+          slug: "post-3",
+          title: "Newest Post",
+          publicationDate: new Date("2024-02-01"),
+          preview: "/preview.png",
+          summary: "summary 3",
+          tags: ["svelte"],
+        },
+        content: "Svelte guide",
       }),
     ];
     const engine = buildEngine(posts);
 
-    const results = performSearch("Svelte", engine, 1);
-    expect(results).toHaveLength(1);
-    expect(results[0].id).toBe("2");
+    const all = performSearch("Svelte", engine, 5);
+    expect(all.map((r) => r.id)).toEqual(["3", "2", "1"]);
+
+    const limited = performSearch("Svelte", engine, 1);
+    expect(limited).toHaveLength(1);
+    expect(limited[0].id).toBe("3");
+  });
+
+  it("requires all terms (AND) and applies fuzzy matching only for terms longer than 3 chars", () => {
+    const posts = [
+      PostSchema.parse({
+        metadata: {
+          id: "1",
+          slug: "svelte-ts",
+          title: "TypeScript with Svelte",
+          publicationDate: new Date("2024-01-01"),
+          preview: "/preview.png",
+          summary: "summary",
+          tags: ["svelte", "typescript"],
+        },
+        content: "Svelte and TypeScript go well together.",
+      }),
+    ];
+    const engine = buildEngine(posts);
+
+    expect(performSearch("Svelte TypeScript", engine)).toHaveLength(1);
+    expect(performSearch("Svelte Rust", engine)).toHaveLength(0);
+    // Length > 3 permits fuzzy match
+    expect(performSearch("Svelta", engine)).toHaveLength(1);
+    // Length <= 3 disables fuzzy match
+    expect(performSearch("svl", engine)).toHaveLength(0);
   });
 });
 
 describe("getSuggestions", () => {
-  it("returns suggestions for misspelled query and deduplicates prefix variants", () => {
+  it("excludes multi-word suggestions, deduplicates Korean particle prefixes, and respects limit", () => {
+    const mockEngine = {
+      autoSuggest: () => [
+        {
+          suggestion: "github actions",
+          score: 100,
+          terms: ["github", "actions"],
+        },
+        { suggestion: "github", score: 90, terms: ["github"] },
+        { suggestion: "github는", score: 85, terms: ["github는"] },
+        { suggestion: "github에", score: 80, terms: ["github에"] },
+        { suggestion: "gitlab에서", score: 70, terms: ["gitlab에서"] },
+        { suggestion: "gitlab", score: 65, terms: ["gitlab"] },
+        { suggestion: "gitops", score: 50, terms: ["gitops"] },
+        { suggestion: "gitea", score: 40, terms: ["gitea"] },
+      ],
+    } as unknown as MiniSearch;
+
+    const suggestions = getSuggestions("git", mockEngine, 3);
+    expect(suggestions.map((s) => s.suggestion)).toEqual([
+      "github",
+      "gitlab에서",
+      "gitops",
+    ]);
+  });
+
+  it("returns single-word suggestions from a real MiniSearch index for misspelled queries", () => {
     const posts = [
       PostSchema.parse({
         metadata: {
@@ -175,26 +281,13 @@ describe("getSuggestions", () => {
           summary: "summary",
           tags: ["git"],
         },
-        content: "github는 훌륭한 협업 플랫폼입니다",
-      }),
-      PostSchema.parse({
-        metadata: {
-          id: "3",
-          slug: "post-3",
-          title: "Third Post",
-          publicationDate: new Date(),
-          preview: "/preview.png",
-          summary: "summary",
-          tags: ["git"],
-        },
-        content: "github에 코드를 올렸습니다",
+        content: "github는 훌륭한 협업 플랫폼입니다 github에 코드를 올렸습니다",
       }),
     ];
     const engine = buildEngine(posts);
 
-    const suggestions = getSuggestions("javascrip", engine);
-    expect(suggestions.length).toBeGreaterThan(0);
-    expect(suggestions[0].suggestion).toBe("javascript");
+    const jsSuggestions = getSuggestions("javascrip", engine);
+    expect(jsSuggestions[0]?.suggestion).toBe("javascript");
 
     const githubSuggestions = getSuggestions("githu", engine);
     const githubMatches = githubSuggestions.filter((s) =>

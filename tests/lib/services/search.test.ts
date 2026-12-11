@@ -1,4 +1,3 @@
-// @vitest-environment happy-dom
 import { PostSchema } from "#lib/post.js";
 import {
   SEARCH_INDEX_OPTIONS,
@@ -8,7 +7,7 @@ import {
 import { createSearchService } from "#lib/services/search.js";
 import { createSearchStore } from "#lib/stores/search.svelte.js";
 import MiniSearch from "minisearch";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 /**
  * Create a validated test post fixture.
@@ -43,6 +42,10 @@ function createSerializedIndex(posts = [createTestPost()]) {
 }
 
 describe("createSearchService", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it("fetches and deserializes a valid prebuilt search index (serializationVersion: 2)", async () => {
     const serialized = createSerializedIndex();
     expect(serialized.serializationVersion).toBe(2);

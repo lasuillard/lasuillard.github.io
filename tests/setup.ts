@@ -13,6 +13,6 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
-  vi.resetAllMocks();
+  vi.clearAllMocks();
   cleanup();
 });

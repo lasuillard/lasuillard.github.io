@@ -1,4 +1,3 @@
-// @vitest-environment happy-dom
 import { SEARCH_INDEX_OPTIONS, type SearchDocument } from "#lib/search.js";
 import { createSearchStore, searchStore } from "#lib/stores/search.svelte.js";
 import MiniSearch from "minisearch";

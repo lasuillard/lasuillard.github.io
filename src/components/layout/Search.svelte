@@ -273,6 +273,8 @@
             <ul
               bind:this={resultsList}
               data-testid="search-results"
+              role="listbox"
+              aria-label={m.search.modalLabel}
               class="flex w-full flex-col p-0"
             >
               {#each processedResults as result, i (result.id)}
@@ -288,6 +290,7 @@
                   searchTerms,
                 )}
                 <li
+                  role="none"
                   class="{i === activeIndex
                     ? 'bg-base-300'
                     : 'hover:bg-base-300'} overflow-hidden rounded-md"
@@ -297,7 +300,8 @@
                   }}
                 >
                   <div
-                    role="button"
+                    role="option"
+                    aria-selected={i === activeIndex}
                     tabindex="0"
                     onclick={() => {
                       closeModal();

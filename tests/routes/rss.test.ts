@@ -1,4 +1,3 @@
-// @vitest-environment happy-dom
 import { postRepository } from "#lib/server/post.js";
 import { describe, expect, it } from "vitest";
 import { GET } from "../../src/routes/rss.xml/+server";

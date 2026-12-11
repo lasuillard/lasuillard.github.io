@@ -29,6 +29,7 @@ describe("CodeBlock", () => {
   afterEach(() => {
     vi.clearAllTimers();
     vi.useRealTimers();
+    vi.restoreAllMocks();
   });
 
   it.each([
@@ -58,12 +59,13 @@ describe("CodeBlock", () => {
   });
 
   it("omits language badge when lang is omitted or empty", () => {
-    const { container } = render(CodeBlock, {
+    const { getByRole } = render(CodeBlock, {
       html: "<pre><code>plain text</code></pre>",
       code: "plain text",
     });
 
-    expect(container.querySelector(".code-badge")).toBeNull();
+    const copyButton = getByRole("button", { name: "코드 복사" });
+    expect(copyButton.previousElementSibling).toBeNull();
   });
 
   it("transitions data-copied to true on copy click and resets after 2 seconds", async () => {

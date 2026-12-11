@@ -1,273 +1,398 @@
 // @vitest-environment happy-dom
+import { goto } from "$app/navigation";
 import Search from "#components/layout/Search.svelte";
-import { PostSchema } from "#lib/post.js";
+import { PostSchema, type Post } from "#lib/post.js";
 import { searchService } from "#lib/services/search.js";
-import { render, waitFor } from "@testing-library/svelte";
+import { fireEvent, render } from "@testing-library/svelte";
 import { tick } from "svelte";
-import { afterEach, expect } from "vitest";
-import { it } from "../../_helpers/vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-afterEach(() => {
-  searchService.reset();
-});
+vi.mock("$app/navigation", () => ({
+  goto: vi.fn(),
+}));
 
-it("has a valid locator", () => {
-  const { getByTestId } = render(Search);
-  expect(getByTestId("search")).toBeTruthy();
-});
+interface TestPostInput {
+  id: string;
+  slug: string;
+  title: string;
+  content: string;
+  tags?: string[];
+  publicationDate?: Date;
+}
 
-it("has a trigger button and opens modal when clicked", async ({ user }) => {
-  const component = render(Search);
-  const button = component.getByRole("button", { name: "검색" });
-  expect(button).toBeTruthy();
-
-  await user.click(button);
-  await tick();
-
-  const input = component.getByTestId("search-input");
-  expect(input).toBeTruthy();
-});
-
-it("shows matching results for given query", async ({ user }) => {
-  const testPost = PostSchema.parse({
+/**
+ * Create a validated test post fixture for Search tests.
+ * @param overrides Field overrides for the fixture.
+ * @returns Parsed Post fixture.
+ */
+function makePost(overrides: TestPostInput): Post {
+  return PostSchema.parse({
     metadata: {
-      id: "1",
-      slug: "uno-terra-errat",
-      title: "Uno terra errat",
-      publicationDate: new Date(),
+      id: overrides.id,
+      slug: overrides.slug,
+      title: overrides.title,
+      publicationDate: overrides.publicationDate ?? new Date("2025-01-01"),
       preview: "/posts/preview.png",
       summary: "A test summary",
-      tags: ["uno", "terra", "errat"],
+      tags: overrides.tags ?? [],
     },
-    content:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nulla nec purus ut est fermentum aliquam. Nullam sit amet sapien sit amet",
+    content: overrides.content,
   });
-  await searchService.loadFromPosts([testPost]);
-  const component = render(Search);
+}
 
-  const button = component.getByRole("button", { name: "검색" });
-  await user.click(button);
+/**
+ * Sets search input value and advances fake timers past the 150ms debounce.
+ * @param input Search input element.
+ * @param value Query value to enter.
+ */
+async function typeAndDebounce(input: HTMLInputElement, value: string) {
+  await fireEvent.input(input, { target: { value } });
+  vi.advanceTimersByTime(150);
   await tick();
+}
 
-  const input = component.getByTestId("search-input");
-  await user.click(input);
-  await user.keyboard("uno");
-
-  await waitFor(() => {
-    const resultsContainer = component.getByTestId("search-results");
-    expect(resultsContainer).toBeTruthy();
+describe("Search", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.spyOn(console, "debug").mockImplementation(() => {});
+    HTMLElement.prototype.scrollIntoView = vi.fn();
+    HTMLDialogElement.prototype.showModal = vi.fn(function (
+      this: HTMLDialogElement,
+    ) {
+      this.setAttribute("open", "");
+    });
+    HTMLDialogElement.prototype.close = vi.fn(function (
+      this: HTMLDialogElement,
+    ) {
+      this.removeAttribute("open");
+    });
   });
 
-  const titleElement = document.body.textContent;
-  expect(titleElement).toContain("Uno terra errat");
-});
-
-it("reactively shows results when search engine loads after mount", async ({
-  user,
-}) => {
-  const testPost = PostSchema.parse({
-    metadata: {
-      id: "1",
-      slug: "uno-terra-errat",
-      title: "Uno terra errat",
-      publicationDate: new Date(),
-      preview: "/posts/preview.png",
-      summary: "A test summary",
-      tags: ["uno"],
-    },
-    content: "Reactive search engine initialization test.",
+  afterEach(() => {
+    searchService.reset();
+    vi.clearAllTimers();
+    vi.useRealTimers();
+    vi.restoreAllMocks();
   });
-  const component = render(Search);
 
-  const button = component.getByRole("button", { name: "검색" });
-  await user.click(button);
-  await tick();
+  it("opens modal via trigger button and displays empty state prompt initially", async () => {
+    const { getByRole, getByTestId, getByText } = render(Search);
+    const dialog = getByTestId("search-modal") as HTMLDialogElement;
+    expect(dialog.open).toBe(false);
 
-  const input = component.getByTestId("search-input");
-  await user.click(input);
-  await user.keyboard("Reactive");
+    await fireEvent.click(getByRole("button", { name: "검색" }));
+    await tick();
 
-  await searchService.loadFromPosts([testPost]);
-
-  await waitFor(() => {
-    expect(component.getByTestId("search-results")).toBeTruthy();
-    expect(document.body.textContent).toContain("Uno terra errat");
+    expect(dialog.open).toBe(true);
+    expect(getByText("검색어를 입력하여 게시글을 찾아보세요.")).toBeTruthy();
   });
-});
 
-it("highlights matching terms in the snippet", async ({ user }) => {
-  const testPost = PostSchema.parse({
-    metadata: {
-      id: "1",
-      slug: "uno-terra-errat",
-      title: "Uno terra errat",
-      publicationDate: new Date(),
-      preview: "/posts/preview.png",
-      summary: "A test summary",
-      tags: ["uno", "terra", "errat"],
-    },
-    content:
-      "Lorem ipsum dolor sit amet with uniquephrase inside content. Nulla nec purus ut est fermentum aliquam.",
+  it("opens modal on Ctrl+K and Cmd+K globally, but ignores shortcuts inside inputs and textareas", async () => {
+    const { getByTestId } = render(Search);
+    const dialog = getByTestId("search-modal") as HTMLDialogElement;
+
+    const externalInput = document.createElement("input");
+    const externalTextarea = document.createElement("textarea");
+    document.body.append(externalInput, externalTextarea);
+
+    try {
+      await fireEvent.keyDown(externalInput, { key: "k", ctrlKey: true });
+      expect(dialog.open).toBe(false);
+
+      await fireEvent.keyDown(externalTextarea, { key: "k", metaKey: true });
+      expect(dialog.open).toBe(false);
+
+      await fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+      await tick();
+      expect(dialog.open).toBe(true);
+
+      await fireEvent.click(dialog.querySelector('[aria-label="닫기"]')!);
+      await tick();
+      expect(dialog.open).toBe(false);
+
+      await fireEvent.keyDown(window, { key: "k", metaKey: true });
+      await tick();
+      expect(dialog.open).toBe(true);
+    } finally {
+      externalInput.remove();
+      externalTextarea.remove();
+    }
   });
-  await searchService.loadFromPosts([testPost]);
-  const component = render(Search);
 
-  const button = component.getByRole("button", { name: "검색" });
-  await user.click(button);
-  await tick();
+  it("debounces search input and cancels prior timer on rapid updates", async () => {
+    await searchService.loadFromPosts([
+      makePost({
+        id: "1",
+        slug: "apple-post",
+        title: "Apple Orchard",
+        tags: ["apple"],
+        content: "Content containing apple fruit",
+      }),
+      makePost({
+        id: "2",
+        slug: "banana-post",
+        title: "Banana Plantation",
+        tags: ["banana"],
+        content: "Content containing banana fruit",
+      }),
+    ]);
 
-  const input = component.getByTestId("search-input");
-  await user.click(input);
-  await user.keyboard("uniquephrase");
-  await tick();
+    const { getByRole, getByTestId, queryByTestId, queryByText, getByText } =
+      render(Search);
+    await fireEvent.click(getByRole("button", { name: "검색" }));
 
-  // Check that the snippet container displays the text
-  await waitFor(
-    () => {
-      const markElement = document.querySelector("mark");
-      expect(markElement).toBeTruthy();
-      expect(markElement?.textContent).toBe("uniquephrase");
-      expect(markElement?.className).toContain("search-highlight");
-    },
-    { timeout: 5_000 },
-  );
-});
+    const input = getByTestId("search-input") as HTMLInputElement;
+    await fireEvent.input(input, { target: { value: "apple" } });
 
-it("cancels previous debounce timer on rapid input and renders only latest query results", async ({
-  user,
-}) => {
-  const post1 = PostSchema.parse({
-    metadata: {
-      id: "1",
-      slug: "apple-post",
-      title: "Apple Orchard",
-      publicationDate: new Date(),
-      preview: "/posts/preview.png",
-      summary: "A test summary",
-      tags: ["apple"],
-    },
-    content: "Content containing apple fruit",
+    // Before debounce elapses, no results are rendered
+    vi.advanceTimersByTime(100);
+    await tick();
+    expect(queryByTestId("search-results")).toBeNull();
+
+    // Replacing query resets the 150ms debounce timer
+    await fireEvent.input(input, { target: { value: "banana" } });
+    vi.advanceTimersByTime(100);
+    await tick();
+    expect(queryByTestId("search-results")).toBeNull();
+
+    vi.advanceTimersByTime(50);
+    await tick();
+    expect(getByTestId("search-results")).toBeTruthy();
+    expect(getByText("Banana Plantation")).toBeTruthy();
+    expect(queryByText("Apple Orchard")).toBeNull();
   });
-  const post2 = PostSchema.parse({
-    metadata: {
-      id: "2",
-      slug: "banana-post",
-      title: "Banana Plantation",
-      publicationDate: new Date(),
-      preview: "/posts/preview.png",
-      summary: "A test summary",
-      tags: ["banana"],
-    },
-    content: "Content containing banana fruit",
+
+  it("reactively displays results when search engine finishes loading after mount", async () => {
+    const { getByRole, getByTestId, getByText } = render(Search);
+    await fireEvent.click(getByRole("button", { name: "검색" }));
+
+    const input = getByTestId("search-input") as HTMLInputElement;
+    await typeAndDebounce(input, "Reactive");
+
+    await searchService.loadFromPosts([
+      makePost({
+        id: "1",
+        slug: "reactive-post",
+        title: "Reactive Search Post",
+        content: "Reactive search engine initialization test.",
+      }),
+    ]);
+
+    vi.advanceTimersByTime(150);
+    await tick();
+
+    expect(getByTestId("search-results")).toBeTruthy();
+    expect(getByText("Reactive Search Post")).toBeTruthy();
   });
-  await searchService.loadFromPosts([post1, post2]);
-  const component = render(Search);
 
-  const button = component.getByRole("button", { name: "검색" });
-  await user.click(button);
-  await tick();
+  it("highlights matched terms in semantic <mark> elements and displays match count badge", async () => {
+    await searchService.loadFromPosts([
+      makePost({
+        id: "1",
+        slug: "highlight-post",
+        title: "Highlight Post",
+        content:
+          "First uniquephrase appears here and another uniquephrase appears later.",
+      }),
+    ]);
 
-  const input = component.getByTestId("search-input");
-  await user.click(input);
+    const { getByRole, getByTestId, getByText } = render(Search);
+    await fireEvent.click(getByRole("button", { name: "검색" }));
 
-  // Rapid typing: input apple then immediately replace with banana before 150ms debounce fires
-  await user.keyboard("apple");
-  await user.clear(input);
-  await user.keyboard("banana");
+    const input = getByTestId("search-input") as HTMLInputElement;
+    await typeAndDebounce(input, "uniquephrase");
 
-  await waitFor(
-    () => {
-      const resultsContainer = component.getByTestId("search-results");
-      expect(resultsContainer).toBeTruthy();
-      expect(document.body.textContent).toContain("Banana Plantation");
-    },
-    { timeout: 1_000 },
-  );
-
-  expect(document.body.textContent).not.toContain("Apple Orchard");
-});
-
-it("shows no results for non-matching query", async ({ user }) => {
-  const testPost = PostSchema.parse({
-    metadata: {
-      id: "1",
-      slug: "uno-terra-errat",
-      title: "Uno terra errat",
-      publicationDate: new Date(),
-      preview: "/posts/preview.png",
-      summary: "A test summary",
-      tags: ["uno", "terra", "errat"],
-    },
-    content: "Lorem ipsum dolor sit amet",
+    const results = getByTestId("search-results");
+    const marks = results.querySelectorAll("mark");
+    expect(marks.length).toBeGreaterThanOrEqual(2);
+    expect(marks[0].textContent).toBe("uniquephrase");
+    expect(getByText("2개 일치")).toBeTruthy();
   });
-  await searchService.loadFromPosts([testPost]);
-  const component = render(Search);
 
-  const button = component.getByRole("button", { name: "검색" });
-  await user.click(button);
-  await tick();
+  it("resets query, closes modal, and cancels pending debounce timer on Escape or close button", async () => {
+    await searchService.loadFromPosts([
+      makePost({
+        id: "1",
+        slug: "apple-post",
+        title: "Apple Orchard",
+        content: "Fresh apple harvest.",
+      }),
+    ]);
 
-  const input = component.getByTestId("search-input");
-  await user.click(input);
-  await user.keyboard("xyz123");
+    const { getByRole, getByTestId, queryByTestId } = render(Search);
+    const dialog = getByTestId("search-modal") as HTMLDialogElement;
+    const input = getByTestId("search-input") as HTMLInputElement;
 
-  await waitFor(
-    () => {
-      const bodyText = document.body.textContent;
-      expect(bodyText).toContain("아니면...");
-      expect(component.getByTestId("search-no-suggestions")).toBeTruthy();
-    },
-    { timeout: 1_000 },
-  );
+    // Open and start typing without letting debounce fire, then hit Escape
+    await fireEvent.click(getByRole("button", { name: "검색" }));
+    await fireEvent.input(input, { target: { value: "apple" } });
+    await fireEvent.keyDown(input, { key: "Escape" });
+    await tick();
 
-  const searchResults = component.queryByTestId("search-results");
-  expect(searchResults).toBeNull();
-});
+    expect(dialog.open).toBe(false);
+    expect(input.value).toBe("");
 
-it("suggest matching results for given query", async ({ user }) => {
-  const testPost = PostSchema.parse({
-    metadata: {
-      id: "1",
-      slug: "uno-terra-errat",
-      title: "Uno terra errat",
-      publicationDate: new Date(),
-      preview: "/posts/preview.png",
-      summary: "A test summary",
-      tags: ["uno", "terra", "errat"],
-    },
-    content: "Lorem ipsum dolor sit amet",
+    // Pending debounce timer was cancelled
+    vi.advanceTimersByTime(200);
+    await tick();
+    expect(queryByTestId("search-results")).toBeNull();
+
+    // Also closes via header close button and clears active results
+    await fireEvent.click(getByRole("button", { name: "검색" }));
+    await typeAndDebounce(input, "apple");
+    expect(getByTestId("search-results")).toBeTruthy();
+
+    await fireEvent.click(dialog.querySelector('[aria-label="닫기"]')!);
+    await tick();
+    expect(dialog.open).toBe(false);
+    expect(input.value).toBe("");
+    expect(queryByTestId("search-results")).toBeNull();
   });
-  await searchService.loadFromPosts([testPost]);
-  const component = render(Search);
 
-  const button = component.getByRole("button", { name: "검색" });
-  await user.click(button);
-  await tick();
+  it("navigates results with ArrowDown/ArrowUp via aria-selected and opens selected post on Enter", async () => {
+    await searchService.loadFromPosts([
+      makePost({
+        id: "2",
+        slug: "newer-svelte",
+        title: "Newer Svelte",
+        publicationDate: new Date("2025-02-01"),
+        content: "Svelte guide newer",
+      }),
+      makePost({
+        id: "1",
+        slug: "older-svelte",
+        title: "Older Svelte",
+        publicationDate: new Date("2025-01-01"),
+        content: "Svelte guide older",
+      }),
+    ]);
 
-  const input = component.getByTestId("search-input");
-  await user.click(input);
-  await user.keyboard("un");
+    const { getByRole, getByTestId, getAllByRole } = render(Search);
+    const dialog = getByTestId("search-modal") as HTMLDialogElement;
+    const input = getByTestId("search-input") as HTMLInputElement;
 
-  await waitFor(
-    () => {
-      const suggestionButton = component.getByRole("button", { name: "uno" });
-      expect(suggestionButton).toBeTruthy();
-    },
-    { timeout: 1_000 },
-  );
+    await fireEvent.click(getByRole("button", { name: "검색" }));
+    await typeAndDebounce(input, "Svelte");
 
-  const searchResults = component.queryByTestId("search-results");
-  expect(searchResults).toBeNull();
-});
+    const options = getAllByRole("option");
+    expect(options).toHaveLength(2);
+    expect(options[0].getAttribute("aria-selected")).toBe("false");
+    expect(options[1].getAttribute("aria-selected")).toBe("false");
 
-it("shows empty search state initially", async ({ user }) => {
-  await searchService.loadFromPosts([]);
-  const component = render(Search);
+    // ArrowDown moves to index 0, then index 1, and clamps at end
+    await fireEvent.keyDown(input, { key: "ArrowDown" });
+    expect(options[0].getAttribute("aria-selected")).toBe("true");
+    expect(options[1].getAttribute("aria-selected")).toBe("false");
 
-  const button = component.getByRole("button", { name: "검색" });
-  await user.click(button);
-  await tick();
+    await fireEvent.keyDown(input, { key: "ArrowDown" });
+    expect(options[0].getAttribute("aria-selected")).toBe("false");
+    expect(options[1].getAttribute("aria-selected")).toBe("true");
 
-  const bodyText = document.body.textContent;
-  expect(bodyText).toContain("검색어를 입력하여 게시글을 찾아보세요.");
+    await fireEvent.keyDown(input, { key: "ArrowDown" });
+    expect(options[1].getAttribute("aria-selected")).toBe("true");
+
+    // ArrowUp moves back to index 0 and clamps at 0
+    await fireEvent.keyDown(input, { key: "ArrowUp" });
+    expect(options[0].getAttribute("aria-selected")).toBe("true");
+    await fireEvent.keyDown(input, { key: "ArrowUp" });
+    expect(options[0].getAttribute("aria-selected")).toBe("true");
+
+    // Enter navigates to active option and closes modal
+    await fireEvent.keyDown(input, { key: "Enter" });
+    await tick();
+
+    expect(dialog.open).toBe(false);
+    expect(goto).toHaveBeenCalledWith("/blog/2-newer-svelte");
+  });
+
+  it("navigates and closes modal when clicking a search result", async () => {
+    await searchService.loadFromPosts([
+      makePost({
+        id: "7",
+        slug: "clicked-post",
+        title: "Clickable Post",
+        content: "Click target keyword",
+      }),
+    ]);
+
+    const { getByRole, getByTestId } = render(Search);
+    const dialog = getByTestId("search-modal") as HTMLDialogElement;
+    const input = getByTestId("search-input") as HTMLInputElement;
+
+    await fireEvent.click(getByRole("button", { name: "검색" }));
+    await typeAndDebounce(input, "keyword");
+
+    const option = getByRole("option");
+    await fireEvent.click(option);
+    await tick();
+
+    expect(dialog.open).toBe(false);
+    expect(goto).toHaveBeenCalledWith("/blog/7-clicked-post");
+  });
+
+  it("shows no-suggestions fallback for unmatched queries and repopulates query on suggestion click", async () => {
+    await searchService.loadFromPosts([
+      makePost({
+        id: "1",
+        slug: "uno-terra-errat",
+        title: "Uno terra errat",
+        tags: ["uno", "terra"],
+        content: "Lorem ipsum dolor sit amet",
+      }),
+    ]);
+
+    const { getByRole, getByTestId, queryByTestId, getByText } = render(Search);
+    const input = getByTestId("search-input") as HTMLInputElement;
+    await fireEvent.click(getByRole("button", { name: "검색" }));
+
+    // Completely unmatched query
+    await typeAndDebounce(input, "xyz123");
+    expect(queryByTestId("search-results")).toBeNull();
+    expect(getByTestId("search-no-suggestions")).toBeTruthy();
+
+    // Prefix/typo query yields suggestion
+    await typeAndDebounce(input, "un");
+    const suggestionButton = getByRole("button", { name: "uno" });
+    expect(queryByTestId("search-results")).toBeNull();
+
+    // Clicking suggestion repopulates input and finds matching post after debounce
+    await fireEvent.click(suggestionButton);
+    expect(input.value).toBe("uno");
+
+    vi.advanceTimersByTime(150);
+    await tick();
+
+    expect(getByTestId("search-results")).toBeTruthy();
+    expect(getByText("Uno terra errat")).toBeTruthy();
+  });
+
+  it("traps Tab and Shift+Tab focus within focusable elements inside the search modal", async () => {
+    await searchService.loadFromPosts([
+      makePost({
+        id: "1",
+        slug: "focus-trap-post",
+        title: "Focus Trap Post",
+        content: "Focusable keyword",
+      }),
+    ]);
+
+    const { getByRole, getByTestId } = render(Search);
+    const dialog = getByTestId("search-modal") as HTMLDialogElement;
+    const input = getByTestId("search-input") as HTMLInputElement;
+
+    await fireEvent.click(getByRole("button", { name: "검색" }));
+    await typeAndDebounce(input, "Focusable");
+
+    const lastOption = getByRole("option");
+
+    // Shift+Tab on first focusable element (input) wraps to last focusable element (result option)
+    input.focus();
+    expect(document.activeElement).toBe(input);
+    await fireEvent.keyDown(dialog, { key: "Tab", shiftKey: true });
+    expect(document.activeElement).toBe(lastOption);
+
+    // Tab on last focusable element wraps back to input
+    await fireEvent.keyDown(dialog, { key: "Tab" });
+    expect(document.activeElement).toBe(input);
+  });
 });

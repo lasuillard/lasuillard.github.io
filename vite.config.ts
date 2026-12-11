@@ -39,7 +39,6 @@ export default defineConfig({
         });
       },
     },
-    svelteTesting() as PluginOption,
     codecovSvelteKitPlugin({
       enableBundleAnalysis: true,
       bundleName: "lasuillard.github.io",
@@ -58,16 +57,49 @@ export default defineConfig({
     },
   },
   test: {
-    include: ["tests/**/*.{test,spec}.{js,ts}"],
     setupFiles: ["tests/setup.ts"],
     reporters: ["junit", "default", "html"],
     outputFile: {
       junit: "./junit.xml",
     },
     coverage: {
-      include: ["src/components/**", "src/lib/**"],
+      include: ["src/components/**", "src/lib/**", "src/routes/**/*.svelte"],
       exclude: ["src/**.d.ts"],
       reporter: ["text", "clover", "html"],
     },
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "unit",
+          environment: "node",
+          include: [
+            "tests/lib/**/*.{test,spec}.{js,ts}",
+            "tests/routes/rss.test.ts",
+            "tests/routes/api/**/*.{test,spec}.{js,ts}",
+            "tests/routes/**/page.server.{test,spec}.{js,ts}",
+            "tests/components/content/mermaid-viewer.test.ts",
+          ],
+          exclude: ["tests/lib/client/**/*.{test,spec}.{js,ts}"],
+        },
+      },
+      {
+        extends: true,
+        plugins: [svelteTesting() as PluginOption],
+        test: {
+          name: "dom",
+          environment: "happy-dom",
+          include: [
+            "tests/components/**/*.{test,spec}.{js,ts}",
+            "tests/lib/client/**/*.{test,spec}.{js,ts}",
+            "tests/routes/blog/**/*.{test,spec}.{js,ts}",
+          ],
+          exclude: [
+            "tests/components/content/mermaid-viewer.test.ts",
+            "tests/routes/**/page.server.{test,spec}.{js,ts}",
+          ],
+        },
+      },
+    ],
   },
 });
