@@ -248,26 +248,16 @@ function buildUtterancesFrameHtml(
   const isDark = theme === "github-dark";
   const palette = isDark
     ? {
-        bg: "transparent",
-        cardBg: "#0d1117",
-        headerBg: "#161b22",
-        inputBg: "#0d1117",
+        surface: "#161b22",
         border: "#30363d",
         text: "#c9d1d9",
         muted: "#8b949e",
-        buttonBg: "#238636",
-        buttonBorder: "#2ea043",
       }
     : {
-        bg: "transparent",
-        cardBg: "#ffffff",
-        headerBg: "#f6f8fa",
-        inputBg: "#f6f8fa",
+        surface: "#f6f8fa",
         border: "#d0d7de",
         text: "#24292f",
         muted: "#57606a",
-        buttonBg: "#2da44e",
-        buttonBorder: "#2c974b",
       };
 
   return `<!doctype html>
@@ -279,107 +269,36 @@ function buildUtterancesFrameHtml(
       html, body {
         margin: 0;
         padding: 0;
-        background: ${palette.bg};
+        background: transparent;
         color: ${palette.text};
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-        font-size: 14px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 13px;
         line-height: 1.5;
       }
       main.timeline {
-        padding: 4px 0 8px;
+        padding: 24px 16px;
+        background: ${palette.surface};
+        border: 2px dashed ${palette.border};
+        border-radius: 8px;
+        text-align: center;
       }
-      .timeline-header {
-        margin: 0 0 12px;
+      .stub-title {
+        margin: 0 0 4px;
         font-size: 14px;
-        color: ${palette.muted};
+        font-weight: 700;
+        letter-spacing: 0.04em;
       }
-      .timeline-header strong {
-        color: ${palette.text};
-        font-weight: 600;
-      }
-      .comment-box {
-        background: ${palette.cardBg};
-        border: 1px solid ${palette.border};
-        border-radius: 6px;
-        overflow: hidden;
-      }
-      .tabnav {
-        display: flex;
-        align-items: flex-end;
-        gap: 4px;
-        padding: 8px 8px 0;
-        background: ${palette.headerBg};
-        border-bottom: 1px solid ${palette.border};
-      }
-      .tab {
-        padding: 8px 16px;
-        font-size: 14px;
-        color: ${palette.muted};
-        border: 1px solid transparent;
-        border-bottom: 0;
-        border-radius: 6px 6px 0 0;
-      }
-      .tab.active {
-        background: ${palette.cardBg};
-        color: ${palette.text};
-        border-color: ${palette.border};
-        margin-bottom: -1px;
-        padding-bottom: 9px;
-      }
-      .comment-body {
-        padding: 8px;
-      }
-      .comment-placeholder {
-        min-height: 92px;
-        padding: 10px 12px;
-        background: ${palette.inputBg};
-        border: 1px solid ${palette.border};
-        border-radius: 6px;
-        color: ${palette.muted};
-      }
-      .comment-footer {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        padding: 0 8px 8px;
-      }
-      .markdown-hint {
+      .stub-meta {
+        margin: 0;
         font-size: 12px;
         color: ${palette.muted};
-      }
-      .signin-btn {
-        display: inline-flex;
-        align-items: center;
-        padding: 6px 16px;
-        font-size: 14px;
-        font-weight: 500;
-        color: #ffffff;
-        background: ${palette.buttonBg};
-        border: 1px solid ${palette.buttonBorder};
-        border-radius: 6px;
       }
     </style>
   </head>
   <body>
     <main class="timeline" data-theme="${theme}">
-      <h1 class="timeline-header">
-        <strong>0 Comments</strong> - <em>powered by utteranc.es</em>
-      </h1>
-      <div class="comment-box">
-        <div class="tabnav">
-          <span class="tab active">Write</span>
-          <span class="tab">Preview</span>
-        </div>
-        <div class="comment-body">
-          <div class="comment-placeholder">Sign in to comment</div>
-        </div>
-        <div class="comment-footer">
-          <span class="markdown-hint">Styling with Markdown is supported</span>
-          <span class="signin-btn">Sign in with GitHub</span>
-        </div>
-      </div>
+      <p class="stub-title">[STUB] Utterances Comments</p>
+      <p class="stub-meta">Stubbed for E2E testing (theme: ${theme})</p>
     </main>
     <script>
       const notifyHeight = () => {
@@ -409,7 +328,7 @@ const UTTERANCES_CLIENT_STUB_JS = `(() => {
   container.style.boxSizing = "border-box";
   container.style.width = "100%";
   container.style.maxWidth = "760px";
-  container.style.height = "230px";
+  container.style.height = "96px";
   container.style.marginLeft = "auto";
   container.style.marginRight = "auto";
 
