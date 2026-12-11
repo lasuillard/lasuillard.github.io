@@ -1,9 +1,5 @@
-import { expect, test } from "@playwright/test";
-import { cacheExternalFonts, stubUtterances } from "../helpers";
-
-test.beforeEach(async ({ page }) => {
-  await cacheExternalFonts(page);
-});
+import { expect, test } from "../fixtures";
+import { stubUtterances } from "../helpers";
 
 test.describe("visual regression", () => {
   test("about me page", async ({ page }) => {

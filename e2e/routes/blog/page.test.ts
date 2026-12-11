@@ -1,9 +1,4 @@
-import { expect, test } from "@playwright/test";
-import { cacheExternalFonts } from "../../helpers";
-
-test.beforeEach(async ({ page }) => {
-  await cacheExternalFonts(page);
-});
+import { expect, test } from "../../fixtures";
 
 test.describe("visual regression", () => {
   // Captures the full blog index page.

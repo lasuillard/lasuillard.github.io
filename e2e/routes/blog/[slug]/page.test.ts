@@ -1,12 +1,7 @@
-import { expect, test } from "@playwright/test";
-import {
-  cacheExternalFonts,
-  expectToHaveScreenshot,
-  stubUtterances,
-} from "../../../helpers";
+import { expect, test } from "../../../fixtures";
+import { expectToHaveScreenshot, stubUtterances } from "../../../helpers";
 
 test.beforeEach(async ({ page }) => {
-  await cacheExternalFonts(page);
   await stubUtterances(page);
 });
 
