@@ -49,4 +49,100 @@ export default ts.config(
       "svelte/no-navigation-without-resolve": "off",
     },
   },
+  {
+    files: ["src/lib/server/**", "**/*.server.{ts,js}", "**/+server.{ts,js}"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              regex: "^#lib/(?:client|stores|services)(?:/|$)",
+              message:
+                "Server modules must not import from #lib/client, #lib/stores, or #lib/services.",
+            },
+            {
+              regex: "^\\.\\.?/(?:.*/)?(?:client|stores|services)(?:/|$)",
+              message:
+                "Server modules must not import from client, stores, or services via relative paths.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/lib/stores/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "svelte-persisted-store",
+              message:
+                "Stores must remain ephemeral; use #lib/services/* for persistence.",
+            },
+          ],
+          patterns: [
+            {
+              regex: "^#lib/(?:client|services|server)(?:/|$)",
+              message:
+                "Stores must remain ephemeral and must not import from #lib/client, #lib/services, or #lib/server.",
+            },
+            {
+              regex: "^\\.\\.?/(?:.*/)?(?:client|services|server)(?:/|$)",
+              message:
+                "Stores must not import from client, services, or server via relative paths.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/lib/client/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              regex: "^#lib/(?:server|stores|services)(?:/|$)",
+              message:
+                "Client adapters must not import from #lib/server, #lib/stores, or #lib/services.",
+            },
+            {
+              regex: "^\\.\\.?/(?:.*/)?(?:server|stores|services)(?:/|$)",
+              message:
+                "Client adapters must not import from server, stores, or services via relative paths.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["src/lib/i18n/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              regex: "^#lib/(?:server|client|stores|services)(?:/|$)",
+              message:
+                "i18n modules must remain pure/isomorphic and must not import from #lib/server, #lib/client, #lib/stores, or #lib/services.",
+            },
+            {
+              regex:
+                "^\\.\\.?/(?:.*/)?(?:server|client|stores|services)(?:/|$)",
+              message:
+                "i18n modules must not import from server, client, stores, or services via relative paths.",
+            },
+          ],
+        },
+      ],
+    },
+  },
 );

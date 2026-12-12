@@ -1,21 +1,19 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
-  import SearchIcon from "#components/icon/Search.svelte";
-  import XMarkIcon from "#components/icon/XMark.svelte";
+  import { m } from "#lib/i18n/index.js";
   import {
     countTermOccurrences,
-    getEnginePromise,
     getExcerpt,
     getSuggestions,
     performSearch,
   } from "#lib/search.js";
+  import { searchStore } from "#lib/stores/search.svelte.js";
   import { route } from "#lib/urls.js";
   import { quoteJoin } from "#lib/utils.js";
   import type { SearchResult, Suggestion } from "minisearch";
-  import type MiniSearch from "minisearch";
   import { untrack } from "svelte";
-
-  let searchEngine: MiniSearch | undefined = $state();
+  import MagnifyingGlass from "svelte-heros-v2/MagnifyingGlass.svelte";
+  import XMark from "svelte-heros-v2/XMark.svelte";
 
   let isModalOpen = $state(false);
   let query = $state("");
@@ -156,13 +154,6 @@
 
   // Auto-focus input when modal opens
   $effect(() => {
-    getEnginePromise()?.then((engine) => {
-      searchEngine = engine;
-    });
-  });
-
-  // Auto-focus input when modal opens
-  $effect(() => {
     if (isModalOpen && modalInput) {
       untrack(() => {
         modalInput?.focus();
@@ -183,7 +174,7 @@
   // Reactive search engine query handler
   $effect(() => {
     const value = query;
-    const currentEngine = searchEngine;
+    const currentEngine = searchStore.engine;
 
     if (!value || !currentEngine) {
       clearTimeout(searchDebounceTimer);
@@ -230,9 +221,9 @@
   <button
     onclick={openModal}
     class="btn btn-ghost flex items-center gap-2 rounded-full px-3 font-normal"
-    aria-label="검색"
+    aria-label={m.search.triggerLabel}
   >
-    <SearchIcon class="h-5 w-5" />
+    <MagnifyingGlass class="h-5 w-5" />
     <span class="hidden items-center gap-1 opacity-60 md:flex">
       <kbd class="kbd kbd-sm">Ctrl</kbd>
       <kbd class="kbd kbd-sm">K</kbd>
@@ -245,19 +236,19 @@
     onkeydown={handleDialogKeydown}
     class="modal bg-black/50 backdrop-blur-xs"
     data-testid="search-modal"
-    aria-label="블로그 검색"
+    aria-label={m.search.modalLabel}
   >
     <div
       class="modal-box border-base-300 flex max-h-[80vh] w-full max-w-4xl flex-col overflow-hidden rounded-lg border p-0 shadow-2xl lg:w-[65vw]"
     >
       <!-- Search bar -->
       <div class="border-base-300 flex items-center gap-3 border-b p-4">
-        <SearchIcon class="h-5 w-5 shrink-0 stroke-gray-400" />
+        <MagnifyingGlass class="h-5 w-5 shrink-0 text-gray-400" />
         <input
           bind:this={modalInput}
           type="text"
-          placeholder="검색어를 입력하세요..."
-          aria-label="검색어를 입력하세요..."
+          placeholder={m.search.inputPlaceholder}
+          aria-label={m.search.inputPlaceholder}
           bind:value={query}
           onkeydown={handleKeydown}
           data-testid="search-input"
@@ -267,11 +258,11 @@
         <kbd class="kbd kbd-xs hidden shrink-0 md:inline-flex">ESC</kbd>
         <button
           type="button"
-          aria-label="Close"
+          aria-label={m.common.close}
           class="btn btn-ghost btn-circle btn-xs"
           onclick={closeModal}
         >
-          <XMarkIcon class="h-5 w-5" />
+          <XMark class="h-5 w-5" />
         </button>
       </div>
 
@@ -282,6 +273,8 @@
             <ul
               bind:this={resultsList}
               data-testid="search-results"
+              role="listbox"
+              aria-label={m.search.modalLabel}
               class="flex w-full flex-col p-0"
             >
               {#each processedResults as result, i (result.id)}
@@ -297,6 +290,7 @@
                   searchTerms,
                 )}
                 <li
+                  role="none"
                   class="{i === activeIndex
                     ? 'bg-base-300'
                     : 'hover:bg-base-300'} overflow-hidden rounded-md"
@@ -306,7 +300,8 @@
                   }}
                 >
                   <div
-                    role="button"
+                    role="option"
+                    aria-selected={i === activeIndex}
                     tabindex="0"
                     onclick={() => {
                       closeModal();
@@ -339,7 +334,7 @@
                         <span
                           class="badge badge-ghost badge-xs shrink-0 font-normal"
                         >
-                          {matchCount}개 일치
+                          {m.search.matchCount(matchCount)}
                         </span>
                       {/if}
                     </div>
@@ -359,7 +354,9 @@
             <div
               class="flex flex-col items-center justify-center px-4 py-10 text-center"
             >
-              <p class="text-base-content/50 mb-4 text-sm">아니면...</p>
+              <p class="text-base-content/50 mb-4 text-sm">
+                {m.search.suggestionsPrompt}
+              </p>
               {#if suggestions.length > 0}
                 <div class="flex flex-wrap items-center justify-center gap-2">
                   {#each suggestions as suggestion, i (suggestion.suggestion)}
@@ -381,7 +378,7 @@
                   data-testid="search-no-suggestions"
                   class="text-base-content/40 mt-1 text-sm"
                 >
-                  ...
+                  {m.common.ellipsis}
                 </p>
               {/if}
             </div>
@@ -390,16 +387,16 @@
           <div
             class="text-base-content/40 flex flex-col items-center justify-center py-12"
           >
-            <SearchIcon class="stroke-base-content/30 mb-2 h-10 w-10" />
+            <MagnifyingGlass class="text-base-content/30 mb-2 h-10 w-10" />
             <p class="text-sm font-light">
-              검색어를 입력하여 게시글을 찾아보세요.
+              {m.search.emptyPrompt}
             </p>
           </div>
         {/if}
       </div>
     </div>
     <form method="dialog" class="modal-backdrop">
-      <button tabindex="-1" onclick={closeModal}>close</button>
+      <button tabindex="-1" onclick={closeModal}>{m.common.close}</button>
     </form>
   </dialog>
 </div>

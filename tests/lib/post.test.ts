@@ -1,20 +1,22 @@
-import { PostSchema } from "#lib/post.js";
+import { MetadataSchema, PostSchema } from "#lib/post.js";
 import { describe, expect, it } from "vitest";
+
+const baseMetadata = {
+  id: 1,
+  title: "Coke and Cider",
+  slug: "coke-and-cider",
+  publicationDate: "2020-04-13",
+  preview: "/lorem-ipsum.png",
+  summary:
+    "Lorem Ipsum is simply dummy text of the printing and typesetting industry.",
+  tags: ["beverage", "review"],
+};
 
 describe("PostSchema", () => {
   it("parses given JSON object class", () => {
     expect(
       PostSchema.parse({
-        metadata: {
-          id: 1,
-          title: "Coke and Cider",
-          slug: "coke-and-cider",
-          publicationDate: "2020-04-13",
-          preview: "/lorem-ipsum.png",
-          summary:
-            "Lorem Ipsum is simply dummy text of the printing and typesetting industry.",
-          tags: ["beverage", "review"],
-        },
+        metadata: baseMetadata,
         content: "Polar bear",
       }),
     ).toEqual({
@@ -30,6 +32,21 @@ describe("PostSchema", () => {
       },
       content: "Polar bear",
     });
+  });
+
+  it("defaults preview to /no-image.svg and allows optional slug to be omitted", () => {
+    const parsed = MetadataSchema.parse({
+      id: "abc123",
+      title: "Minimal Post",
+      publicationDate: "2024-01-01",
+      summary: "Minimal summary",
+      tags: [],
+    });
+
+    expect(parsed.preview).toBe("/no-image.svg");
+    expect(parsed.slug).toBeUndefined();
+    expect(parsed.series).toBeUndefined();
+    expect(parsed.changelog).toBeUndefined();
   });
 
   it("parses post metadata including optional series field", () => {
@@ -169,5 +186,54 @@ describe("PostSchema", () => {
       },
       content: "Crisp",
     });
+  });
+
+  it.each(["", "-invalid", "!bang", "한글"])(
+    "rejects invalid non-alphanumeric id %j",
+    (invalidId) => {
+      const result = MetadataSchema.safeParse({
+        ...baseMetadata,
+        id: invalidId,
+      });
+      expect(result.success).toBe(false);
+    },
+  );
+
+  it.each(["title", "summary", "tags", "publicationDate"] as const)(
+    "rejects metadata missing required field %s",
+    (field) => {
+      const candidate: Record<string, unknown> = { ...baseMetadata };
+      delete candidate[field];
+      expect(MetadataSchema.safeParse(candidate).success).toBe(false);
+    },
+  );
+
+  it("rejects posts missing content or containing invalid dates", () => {
+    expect(PostSchema.safeParse({ metadata: baseMetadata }).success).toBe(
+      false,
+    );
+    expect(
+      MetadataSchema.safeParse({
+        ...baseMetadata,
+        publicationDate: "not-a-date",
+      }).success,
+    ).toBe(false);
+  });
+
+  it("rejects unknown keys via strict() on both MetadataSchema and PostSchema", () => {
+    expect(
+      MetadataSchema.safeParse({
+        ...baseMetadata,
+        unexpectedField: true,
+      }).success,
+    ).toBe(false);
+
+    expect(
+      PostSchema.safeParse({
+        metadata: baseMetadata,
+        content: "Body",
+        extraRootKey: 123,
+      }).success,
+    ).toBe(false);
   });
 });

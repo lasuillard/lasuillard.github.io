@@ -1,48 +1,64 @@
 // @vitest-environment happy-dom
 import ThemeSelect from "#components/layout/ThemeSelect.svelte";
-import { Theme, getTheme, initTheme } from "#lib/theme.js";
+import { themeService } from "#lib/services/theme.js";
+import { themeStore } from "#lib/stores/theme.svelte.js";
+import { Theme } from "#lib/theme.js";
 import { render } from "@testing-library/svelte";
 import { tick } from "svelte";
-import { beforeEach, expect } from "vitest";
+import { beforeEach, describe, expect, vi } from "vitest";
 import { it } from "../../_helpers/vitest";
 
-beforeEach(() => {
-  initTheme();
-});
+vi.mock("#lib/services/theme.js", () => ({
+  themeService: {
+    toggleTheme: vi.fn(),
+  },
+}));
 
-it("has a valid locator", () => {
-  const { getByTestId } = render(ThemeSelect);
-  expect(getByTestId("theme-select")).toBeTruthy();
-});
+describe("ThemeSelect", () => {
+  beforeEach(() => {
+    themeStore.reset();
+    vi.mocked(themeService.toggleTheme).mockImplementation(() => {
+      const next = themeStore.current === Theme.Dark ? Theme.Light : Theme.Dark;
+      themeStore.set(next);
+      return next;
+    });
+  });
 
-it("toggles between light and dark themes", async () => {
-  const { getByRole } = render(ThemeSelect);
-  expect(getTheme()).toEqual(Theme.Dark);
-  const toggle = getByRole("checkbox") as HTMLInputElement;
-  expect(toggle.checked).toBeTruthy();
-  toggle.click();
-  expect(toggle.checked).toBeFalsy();
-  await tick();
-  expect(getTheme()).toEqual(Theme.Light);
-  toggle.click();
-  expect(toggle.checked).toBeTruthy();
-  await tick();
-  expect(getTheme()).toEqual(Theme.Dark);
-});
+  it("reflects initial themeStore state and toggles via themeService.toggleTheme()", async ({
+    user,
+  }) => {
+    themeStore.set(Theme.Light);
+    const { getByRole, getByLabelText } = render(ThemeSelect);
 
-it("can be toggled with user interaction", async ({ user }) => {
-  const { getByTestId } = render(ThemeSelect);
-  const initialTheme = getTheme();
+    expect(getByLabelText("테마 전환")).toBeTruthy();
+    const toggle = getByRole("checkbox") as HTMLInputElement;
+    expect(toggle.checked).toBe(false);
 
-  const toggle = getByTestId("toggle-input");
-  await user.click(toggle);
-  await tick();
+    await user.click(toggle);
+    await tick();
+    expect(themeService.toggleTheme).toHaveBeenCalledTimes(1);
+    expect(themeStore.current).toBe(Theme.Dark);
+    expect(toggle.checked).toBe(true);
 
-  const newTheme = getTheme();
-  expect(newTheme).not.toBe(initialTheme);
-});
+    await user.click(toggle);
+    await tick();
+    expect(themeService.toggleTheme).toHaveBeenCalledTimes(2);
+    expect(themeStore.current).toBe(Theme.Light);
+    expect(toggle.checked).toBe(false);
+  });
 
-it("has proper accessibility label", () => {
-  const { getByLabelText } = render(ThemeSelect);
-  expect(getByLabelText("Theme Selection")).toBeTruthy();
+  it("syncs checkbox state reactively when themeStore updates externally", async () => {
+    themeStore.set(Theme.Dark);
+    const { getByRole } = render(ThemeSelect);
+    const toggle = getByRole("checkbox") as HTMLInputElement;
+    expect(toggle.checked).toBe(true);
+
+    themeStore.set(Theme.Light);
+    await tick();
+    expect(toggle.checked).toBe(false);
+
+    themeStore.set(Theme.Dark);
+    await tick();
+    expect(toggle.checked).toBe(true);
+  });
 });

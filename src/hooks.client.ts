@@ -1,10 +1,10 @@
-import { initEngine } from "#lib/search.js";
-import { initTheme } from "#lib/theme.js";
+import { getLocaleConfig } from "#lib/i18n/index.js";
+import { searchService } from "#lib/services/search.js";
+import { themeService } from "#lib/services/theme.js";
 import { PUBLIC_ENVIRONMENT, PUBLIC_SENTRY_DSN } from "$app/env/public";
 import * as Sentry from "@sentry/sveltekit";
+import type { ClientInit } from "@sveltejs/kit/hooks";
 import { setDefaultOptions } from "date-fns";
-import { ko } from "date-fns/locale";
-import mermaid from "mermaid";
 
 const currentEnv = PUBLIC_ENVIRONMENT || "unknown";
 const sentryDsn = PUBLIC_SENTRY_DSN || "";
@@ -42,22 +42,13 @@ export const handleError = Sentry.handleErrorWithSentry(({ error, event }) => {
   console.error("An error occurred on the client side:", error, event);
 });
 
-// Locale
-setDefaultOptions({ locale: ko });
+export const init: ClientInit = () => {
+  // Locale
+  setDefaultOptions({ locale: getLocaleConfig().dateFnsLocale });
 
-// Theme
-initTheme();
+  // Theme
+  themeService.init();
 
-// Initialize Mermaid for fancy diagrams
-// Should call `mermaid.run()` on components load explicitly
-mermaid.initialize({
-  theme: "neutral",
-});
-console.debug("Mermaid initialized");
-
-// Search Engine
-initEngine().then((engine) => {
-  console.debug(
-    `Search engine initialized, there is ${engine.termCount} terms in the index`,
-  );
-});
+  // Search Engine
+  void searchService.init();
+};

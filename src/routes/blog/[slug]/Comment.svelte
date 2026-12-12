@@ -1,8 +1,9 @@
 <script lang="ts">
-  import { currentTheme, Theme } from "#lib/theme.js";
+  import { themeStore } from "#lib/stores/theme.svelte.js";
+  import { Theme } from "#lib/theme.js";
 
   let theme = $derived(
-    $currentTheme == Theme.Light ? "github-light" : "github-dark",
+    themeStore.current === Theme.Dark ? "github-dark" : "github-light",
   );
 
   function loadUtterances(node: HTMLDivElement) {

@@ -1,13 +1,15 @@
 <script lang="ts">
-  import ArrowPathIcon from "#components/icon/ArrowPath.svelte";
-  import ArrowsPointingOutIcon from "#components/icon/ArrowsPointingOut.svelte";
-  import ChevronDownIcon from "#components/icon/ChevronDown.svelte";
-  import ChevronLeftIcon from "#components/icon/ChevronLeft.svelte";
-  import ChevronRightIcon from "#components/icon/ChevronRight.svelte";
-  import ChevronUpIcon from "#components/icon/ChevronUp.svelte";
-  import MagnifyingGlassMinusIcon from "#components/icon/MagnifyingGlassMinus.svelte";
-  import MagnifyingGlassPlusIcon from "#components/icon/MagnifyingGlassPlus.svelte";
-  import { currentTheme, Theme } from "#lib/theme.js";
+  import { renderMermaid } from "#lib/client/mermaid.js";
+  import { m } from "#lib/i18n/index.js";
+  import { themeStore } from "#lib/stores/theme.svelte.js";
+  import ArrowPath from "svelte-heros-v2/ArrowPath.svelte";
+  import ArrowsPointingOut from "svelte-heros-v2/ArrowsPointingOut.svelte";
+  import ChevronDown from "svelte-heros-v2/ChevronDown.svelte";
+  import ChevronLeft from "svelte-heros-v2/ChevronLeft.svelte";
+  import ChevronRight from "svelte-heros-v2/ChevronRight.svelte";
+  import ChevronUp from "svelte-heros-v2/ChevronUp.svelte";
+  import MagnifyingGlassMinus from "svelte-heros-v2/MagnifyingGlassMinus.svelte";
+  import MagnifyingGlassPlus from "svelte-heros-v2/MagnifyingGlassPlus.svelte";
   import {
     MermaidViewportController,
     type WheelModifier,
@@ -46,31 +48,20 @@
   let renderCount = 0;
 
   $effect(() => {
-    const theme = $currentTheme === Theme.Dark ? "dark" : "default";
+    const theme = themeStore.current;
     const trimmed = code.trim();
     if (!trimmed) return;
 
     let cancelled = false;
     const currentRender = ++renderCount;
 
-    import("mermaid").then(async ({ default: mermaid }) => {
-      try {
-        mermaid.initialize({
-          startOnLoad: false,
-          suppressErrorRendering: true,
-          theme,
-        });
-        const { svg } = await mermaid.render(
-          `${instanceId}-${currentRender}`,
-          trimmed,
-        );
-        if (!cancelled) {
+    renderMermaid(`${instanceId}-${currentRender}`, trimmed, theme).then(
+      (svg) => {
+        if (!cancelled && svg) {
           svgHtml = svg;
         }
-      } catch (e) {
-        console.debug("Mermaid failed to render", e);
-      }
-    });
+      },
+    );
 
     return () => {
       cancelled = true;
@@ -88,7 +79,7 @@
   <div
     data-testid="mermaid-canvas"
     role="application"
-    aria-label="다이어그램 뷰어"
+    aria-label={m.mermaid.viewerLabel}
     class="flex min-h-40 w-full flex-1 cursor-grab items-center justify-center overflow-hidden p-4 select-none active:cursor-grabbing"
     onpointerdown={controller.handlePointerDown}
     onpointermove={controller.handlePointerMove}
@@ -116,11 +107,11 @@
       <button
         type="button"
         class="btn btn-ghost btn-xs btn-square"
-        aria-label="크게 보기"
-        title="크게 보기"
+        aria-label={m.mermaid.expand}
+        title={m.mermaid.expand}
         onclick={() => (isModalOpen = true)}
       >
-        <ArrowsPointingOutIcon class="h-4 w-4" />
+        <ArrowsPointingOut class="h-4 w-4" />
       </button>
     {:else}
       <div></div>
@@ -128,68 +119,68 @@
     <button
       type="button"
       class="btn btn-ghost btn-xs btn-square"
-      aria-label="위로 이동"
-      title="위로 이동"
+      aria-label={m.mermaid.panUp}
+      title={m.mermaid.panUp}
       onclick={controller.panUp}
     >
-      <ChevronUpIcon class="h-4 w-4" />
+      <ChevronUp class="h-4 w-4" />
     </button>
     <button
       type="button"
       class="btn btn-ghost btn-xs btn-square"
-      aria-label="확대"
-      title="확대"
+      aria-label={m.mermaid.zoomIn}
+      title={m.mermaid.zoomIn}
       onclick={controller.zoomIn}
     >
-      <MagnifyingGlassPlusIcon class="h-4 w-4" />
+      <MagnifyingGlassPlus class="h-4 w-4" />
     </button>
 
     <button
       type="button"
       class="btn btn-ghost btn-xs btn-square"
-      aria-label="왼쪽으로 이동"
-      title="왼쪽으로 이동"
+      aria-label={m.mermaid.panLeft}
+      title={m.mermaid.panLeft}
       onclick={controller.panLeft}
     >
-      <ChevronLeftIcon class="h-4 w-4" />
+      <ChevronLeft class="h-4 w-4" />
     </button>
     <button
       type="button"
       class="btn btn-ghost btn-xs btn-square"
-      aria-label="초기화"
-      title="초기화"
+      aria-label={m.mermaid.reset}
+      title={m.mermaid.reset}
       onclick={controller.reset}
     >
-      <ArrowPathIcon class="h-4 w-4" />
+      <ArrowPath class="h-4 w-4" />
     </button>
     <button
       type="button"
       class="btn btn-ghost btn-xs btn-square"
-      aria-label="오른쪽으로 이동"
-      title="오른쪽으로 이동"
+      aria-label={m.mermaid.panRight}
+      title={m.mermaid.panRight}
       onclick={controller.panRight}
     >
-      <ChevronRightIcon class="h-4 w-4" />
+      <ChevronRight class="h-4 w-4" />
     </button>
 
     <div></div>
     <button
       type="button"
       class="btn btn-ghost btn-xs btn-square"
-      aria-label="아래로 이동"
-      title="아래로 이동"
+      aria-label={m.mermaid.panDown}
+      title={m.mermaid.panDown}
       onclick={controller.panDown}
     >
-      <ChevronDownIcon class="h-4 w-4" />
+      <ChevronDown class="h-4 w-4" />
     </button>
     <button
       type="button"
       class="btn btn-ghost btn-xs btn-square"
-      aria-label="축소"
-      title="축소"
+      aria-label={m.mermaid.zoomOut}
+      title={m.mermaid.zoomOut}
       onclick={controller.zoomOut}
     >
-      <MagnifyingGlassMinusIcon class="h-4 w-4" />
+      <MagnifyingGlassMinus class="h-4 w-4" />
     </button>
   </div>
 

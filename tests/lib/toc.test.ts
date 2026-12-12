@@ -1,8 +1,64 @@
-import { makeToc, type TreeSource } from "#lib/toc.js";
+import { makeToc, type TreeNode, type TreeSource } from "#lib/toc.js";
 import { describe, expect, it } from "vitest";
 
+/**
+ * Helper to create string heading TreeSource items for makeToc tests.
+ * @param headings Ordered list of heading levels (e.g. ["H1", "H2"]).
+ * @returns Array of TreeSource items.
+ */
+function toTreeSources(headings: string[]): TreeSource<string, string>[] {
+  return headings.map((v) => ({
+    data: v,
+    compare(other: TreeSource<string, string>): number {
+      return this.data < other.data ? -1 : this.data === other.data ? 0 : 1;
+    },
+    toNode() {
+      return {
+        data: this.data,
+        children: [],
+      };
+    },
+  }));
+}
+
 describe(makeToc, () => {
-  it("make TOC tree from list of headings", () => {
+  it("leaves root children empty for empty heading list", () => {
+    const root: TreeNode<string> = { data: "H0", children: [] };
+    makeToc(root, toTreeSources([]));
+    expect(root.children).toEqual([]);
+  });
+
+  it("handles a single heading", () => {
+    const root: TreeNode<string> = { data: "H0", children: [] };
+    makeToc(root, toTreeSources(["H2"]));
+    expect(root.children).toEqual([{ data: "H2", children: [] }]);
+  });
+
+  it("keeps flat same-level headings as siblings", () => {
+    const root: TreeNode<string> = { data: "H0", children: [] };
+    makeToc(root, toTreeSources(["H2", "H2", "H2"]));
+    expect(root.children).toEqual([
+      { data: "H2", children: [] },
+      { data: "H2", children: [] },
+      { data: "H2", children: [] },
+    ]);
+  });
+
+  it("handles skipped heading levels (H1 -> H5 -> H2)", () => {
+    const root: TreeNode<string> = { data: "H0", children: [] };
+    makeToc(root, toTreeSources(["H1", "H5", "H2"]));
+    expect(root.children).toEqual([
+      {
+        data: "H1",
+        children: [
+          { data: "H5", children: [] },
+          { data: "H2", children: [] },
+        ],
+      },
+    ]);
+  });
+
+  it("builds nested TOC tree from complex heading sequence", () => {
     const arr = [
       "H1",
       "H1",
@@ -19,24 +75,11 @@ describe(makeToc, () => {
       "H6",
     ];
 
-    const root = {
+    const root: TreeNode<string> = {
       data: "H0",
       children: [],
     };
-    const items = arr.map((v) => ({
-      data: v,
-      children: [],
-      compare(other: TreeSource<string, string>): number {
-        return this.data < other.data ? -1 : this.data == other.data ? 0 : 1;
-      },
-      toNode() {
-        return {
-          data: this.data,
-          children: [],
-        };
-      },
-    }));
-    makeToc(root, items);
+    makeToc(root, toTreeSources(arr));
 
     /*
       H0(-1) -- Dummy root

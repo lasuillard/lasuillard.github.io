@@ -1,8 +1,9 @@
 <script lang="ts">
-  import { browser } from "$app/env";
+  import { copyToClipboard } from "#lib/client/clipboard.js";
+  import { m } from "#lib/i18n/index.js";
   import QRCodeLibrary from "qrcode";
-  import CheckIcon from "#components/icon/Check.svelte";
-  import CopyIcon from "#components/icon/Copy.svelte";
+  import Check from "svelte-heros-v2/Check.svelte";
+  import DocumentDuplicate from "svelte-heros-v2/DocumentDuplicate.svelte";
 
   interface Props {
     url: string;
@@ -13,6 +14,7 @@
 
   let qrCodeCanvas: HTMLElement | undefined = $state();
   let copied = $state(false);
+  let copyResetTimer: ReturnType<typeof setTimeout> | undefined;
 
   $effect(() => {
     if (!qrCodeCanvas || !url) return;
@@ -22,15 +24,26 @@
     });
   });
 
-  function handleCopy() {
-    if (browser && url) {
-      navigator.clipboard.writeText(url).then(() => {
-        copied = true;
-        setTimeout(() => {
-          copied = false;
-        }, 2000);
-      });
+  $effect(() => {
+    return () => {
+      if (copyResetTimer) {
+        clearTimeout(copyResetTimer);
+      }
+    };
+  });
+
+  async function handleCopy() {
+    if (!url) return;
+    const ok = await copyToClipboard(url);
+    if (!ok) return;
+
+    copied = true;
+    if (copyResetTimer) {
+      clearTimeout(copyResetTimer);
     }
+    copyResetTimer = setTimeout(() => {
+      copied = false;
+    }, 2000);
   }
 </script>
 
@@ -67,13 +80,14 @@
       </div>
       <button
         class="btn btn-xs btn-circle btn-ghost"
+        data-copied={copied ? "true" : "false"}
         onclick={handleCopy}
-        aria-label="Copy URL"
+        aria-label={m.header.copyUrlLabel}
       >
         {#if copied}
-          <CheckIcon class="h-3.5 w-3.5" stroke="green" stroke-width="2.5" />
+          <Check class="h-3.5 w-3.5" color="green" strokeWidth="2.5" />
         {:else}
-          <CopyIcon class="h-3.5 w-3.5" />
+          <DocumentDuplicate class="h-3.5 w-3.5" />
         {/if}
       </button>
     </div>

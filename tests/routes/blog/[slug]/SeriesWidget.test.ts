@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import type { Post } from "#lib/post.js";
 import SeriesWidget from "#routes/blog/[slug]/SeriesWidget.svelte";
-import { render } from "@testing-library/svelte";
+import { fireEvent, render } from "@testing-library/svelte";
 import { describe, expect, it } from "vitest";
 
 describe("SeriesWidget", () => {
@@ -44,52 +44,93 @@ describe("SeriesWidget", () => {
     },
   ];
 
-  it("renders series widget with sorted posts and current post highlighted", () => {
+  it("renders series posts sorted descending with current post non-linked and others linked", () => {
     const { getByTestId, getAllByTestId } = render(SeriesWidget, {
       seriesName: "테스트 시리즈",
       seriesPosts: mockPosts,
       currentPostId: "2",
     });
 
-    const widget = getByTestId("series-widget");
-    expect(widget).toBeTruthy();
-    expect(widget.hasAttribute("open")).toBe(true);
-
-    // Header
+    const widget = getByTestId("series-widget") as HTMLDetailsElement;
+    expect(widget.open).toBe(true);
     expect(getByTestId("series-title").textContent?.trim()).toBe(
       "테스트 시리즈",
     );
     expect(getByTestId("series-count").textContent?.trim()).toBe("3개의 글");
-    expect(getByTestId("heroicons/folder")).toBeTruthy();
 
-    // Items sorted by publication date descending: 2 (June), 3 (March), 1 (January)
     const items = getAllByTestId("series-item");
     expect(items).toHaveLength(3);
+    expect(
+      getAllByTestId("series-item-date").map((d) => d.textContent?.trim()),
+    ).toEqual(["2024-06-01", "2024-03-01", "2024-01-01"]);
 
-    const dates = getAllByTestId("series-item-date");
-    expect(dates).toHaveLength(3);
-    expect(dates[0].textContent?.trim()).toBe("2024-06-01");
-    expect(dates[1].textContent?.trim()).toBe("2024-03-01");
-    expect(dates[2].textContent?.trim()).toBe("2024-01-01");
-
-    // First item (id: 2, current)
+    // Current post (id: 2) renders badge and no link
     expect(items[0].textContent).toContain("두 번째 글");
-    expect(items[0].textContent).toContain("현재");
     expect(getByTestId("series-current-badge").textContent?.trim()).toBe(
       "현재",
     );
     expect(items[0].querySelector("a")).toBeNull();
 
-    // Second item (id: 3)
-    expect(items[1].textContent).toContain("세 번째 글");
-    const link3 = items[1].querySelector("a");
-    expect(link3).toBeTruthy();
-    expect(link3?.getAttribute("href")).toBe("/blog/3-third-post");
+    // Other posts link to their respective blog routes
+    expect(items[1].querySelector("a")?.getAttribute("href")).toBe(
+      "/blog/3-third-post",
+    );
+    expect(items[2].querySelector("a")?.getAttribute("href")).toBe(
+      "/blog/1-first-post",
+    );
+  });
 
-    // Third item (id: 1)
-    expect(items[2].textContent).toContain("첫 번째 글");
-    const link1 = items[2].querySelector("a");
-    expect(link1).toBeTruthy();
-    expect(link1?.getAttribute("href")).toBe("/blog/1-first-post");
+  it("collapses and expands details when clicking summary", async () => {
+    const { getByTestId } = render(SeriesWidget, {
+      seriesName: "테스트 시리즈",
+      seriesPosts: mockPosts,
+      currentPostId: "2",
+    });
+
+    const widget = getByTestId("series-widget") as HTMLDetailsElement;
+    const summary = getByTestId("series-header");
+
+    expect(widget.open).toBe(true);
+
+    await fireEvent.click(summary);
+    expect(widget.open).toBe(false);
+
+    await fireEvent.click(summary);
+    expect(widget.open).toBe(true);
+  });
+
+  it("updates current badge and anchor links reactively when currentPostId changes", async () => {
+    const { getAllByTestId, rerender } = render(SeriesWidget, {
+      seriesName: "테스트 시리즈",
+      seriesPosts: mockPosts,
+      currentPostId: "2",
+    });
+
+    let items = getAllByTestId("series-item");
+    expect(items[0].querySelector("a")).toBeNull();
+    expect(
+      items[0].querySelector('[data-testid="series-current-badge"]'),
+    ).toBeTruthy();
+    expect(items[2].querySelector("a")?.getAttribute("href")).toBe(
+      "/blog/1-first-post",
+    );
+
+    await rerender({
+      seriesName: "테스트 시리즈",
+      seriesPosts: mockPosts,
+      currentPostId: "1",
+    });
+
+    items = getAllByTestId("series-item");
+    expect(items[0].querySelector("a")?.getAttribute("href")).toBe(
+      "/blog/2-second-post",
+    );
+    expect(
+      items[0].querySelector('[data-testid="series-current-badge"]'),
+    ).toBeNull();
+    expect(items[2].querySelector("a")).toBeNull();
+    expect(
+      items[2].querySelector('[data-testid="series-current-badge"]'),
+    ).toBeTruthy();
   });
 });
