@@ -3,9 +3,12 @@ import { render } from "@testing-library/svelte";
 import type { Component } from "svelte";
 import { describe, expect, it } from "vitest";
 
-const iconModules = import.meta.glob<{ default: Component }>("./*.svelte", {
-  eager: true,
-});
+const iconModules = import.meta.glob<{ default: Component }>(
+  "../../src/components/icon/*.svelte",
+  {
+    eager: true,
+  },
+);
 
 const iconEntries = Object.entries(iconModules)
   .map(([path, mod]) => ({

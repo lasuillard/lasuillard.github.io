@@ -6,7 +6,7 @@ import { Theme } from "#lib/theme.js";
 import { render } from "@testing-library/svelte";
 import { tick } from "svelte";
 import { beforeEach, describe, expect, vi } from "vitest";
-import { it } from "../../../tests/_helpers/vitest";
+import { it } from "../../_helpers/vitest";
 
 vi.mock("#lib/services/theme.js", () => ({
   themeService: {

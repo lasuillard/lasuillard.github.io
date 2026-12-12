@@ -3,7 +3,7 @@ import { m } from "#lib/i18n/index.js";
 import { PostSchema, type Post } from "#lib/post.js";
 import { postRepository } from "#lib/server/post.js";
 import { describe, expect, it, vi } from "vitest";
-import { load } from "./+page.server";
+import { load } from "#routes/+page.server.js";
 
 /**
  * Create a validated test post fixture.

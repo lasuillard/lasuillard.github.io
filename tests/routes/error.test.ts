@@ -2,7 +2,7 @@
 import { m } from "#lib/i18n/index.js";
 import { render } from "@testing-library/svelte";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import ErrorPage from "./+error.svelte";
+import ErrorPage from "#routes/+error.svelte";
 
 let mockPageState: {
   status: number;

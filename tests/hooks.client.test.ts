@@ -43,7 +43,7 @@ describe("hooks.client", () => {
     vi.spyOn(console, "info").mockImplementation(() => {});
     vi.spyOn(console, "warn").mockImplementation(() => {});
 
-    const { init } = await import("./hooks.client");
+    const { init } = await import("../src/hooks.client");
     init();
 
     expect(setDefaultOptions).toHaveBeenCalledWith({ locale: ko });
@@ -56,7 +56,7 @@ describe("hooks.client", () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
 
-    const { handleError } = await import("./hooks.client");
+    const { handleError } = await import("../src/hooks.client");
     const boom = new Error("boom");
     const event = {
       url: new URL("http://localhost/"),

@@ -2,7 +2,7 @@
 import Header from "#components/layout/Header.svelte";
 import { fireEvent, render, waitFor } from "@testing-library/svelte";
 import { describe, expect, vi } from "vitest";
-import { it } from "../../../tests/_helpers/vitest";
+import { it } from "../../_helpers/vitest";
 
 vi.mock("qrcode", () => ({
   default: {

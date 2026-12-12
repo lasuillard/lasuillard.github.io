@@ -1,7 +1,7 @@
 import { PostSchema, type Post } from "#lib/post.js";
 import { postRepository } from "#lib/server/post.js";
 import { describe, expect, it, vi } from "vitest";
-import { GET, prerender } from "./+server";
+import { GET, prerender } from "#routes/rss.xml/+server.js";
 
 const mockPosts: Post[] = [
   PostSchema.parse({

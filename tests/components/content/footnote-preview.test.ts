@@ -1,7 +1,7 @@
 import {
   calculateFootnotePosition,
   FOOTNOTE_POPOVER_DEFAULTS,
-} from "./footnote-preview.js";
+} from "#components/content/footnote-preview.js";
 import { describe, expect, it } from "vitest";
 
 describe("calculateFootnotePosition", () => {

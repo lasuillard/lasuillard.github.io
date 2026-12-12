@@ -2,7 +2,7 @@
 import { PostSchema, type Post } from "#lib/post.js";
 import { render } from "@testing-library/svelte";
 import { describe, expect, it } from "vitest";
-import HomePage from "./+page.svelte";
+import HomePage from "#routes/+page.svelte";
 
 /**
  * Create a validated test post fixture with configurable tags.
