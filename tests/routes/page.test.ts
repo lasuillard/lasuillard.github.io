@@ -58,4 +58,25 @@ describe("routes/+page.svelte", () => {
     expect(overflowLinks).toHaveLength(1);
     expect(overflowLinks[0].getAttribute("href")).toBe("/blog");
   });
+
+  it("renders recent posts section heading, view-all link, and 3 post cards", () => {
+    const { getByTestId, getByRole } = render(HomePage, {
+      data: {
+        current: "/",
+        meta: { title: "About Me", description: "lasuillard's blog." },
+        recentPosts: [
+          makePost("3", ["svelte"]),
+          makePost("2", ["ts"]),
+          makePost("1", ["vite"]),
+        ],
+      },
+    });
+
+    const section = getByTestId("recent-posts");
+    expect(section.querySelector("h2")?.textContent?.trim()).toBe("최근 쓴 글");
+    expect(getByRole("link", { name: "전체보기 →" }).getAttribute("href")).toBe(
+      "/blog",
+    );
+    expect(section.querySelectorAll("article")).toHaveLength(3);
+  });
 });

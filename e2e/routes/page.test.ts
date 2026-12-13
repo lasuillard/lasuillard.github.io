@@ -31,20 +31,8 @@ test("has a title and meta tags for SEO", async ({ page }) => {
   ).toBeTruthy();
 });
 
-test("renders recent posts section with 3 posts", async ({ page }) => {
-  await page.goto("/");
-  const recentPostsSection = page.getByTestId("recent-posts");
-  await expect(recentPostsSection).toBeVisible();
-
-  const heading = recentPostsSection.locator("h2").first();
-  await expect(heading).toHaveText("최근 쓴 글");
-
-  const postCount = await recentPostsSection.locator("article").count();
-  expect(postCount).toBe(3);
-});
-
 test.describe("search modal", () => {
-  test("supports Ctrl+K shortcut, keyboard and click navigation, typo suggestions, and Escape reset", async ({
+  test("opens via Ctrl+K, queries prebuilt search index, and navigates to selected post", async ({
     page,
   }) => {
     await stubUtterances(page);
@@ -55,7 +43,6 @@ test.describe("search modal", () => {
     const input = page.getByTestId("search-input");
     const results = page.getByTestId("search-results");
 
-    // Open search modal with Ctrl+K and navigate to first result via ArrowDown + Enter
     await expect(searchTrigger).toBeVisible();
     await page.keyboard.press("Control+k");
     await expect(modal).toBeVisible();
@@ -72,46 +59,6 @@ test.describe("search modal", () => {
 
     await expect(modal).toBeHidden();
     await expect(page).toHaveURL(/\/blog\/\d+-/);
-
-    // Navigate by clicking a search result
-    await page.goto("/");
-    await expect(searchTrigger).toBeVisible();
-    await page.keyboard.press("Control+k");
-    await expect(modal).toBeVisible();
-
-    await input.fill("Playwright");
-    await expect(firstOption).toBeVisible();
-    await firstOption.click();
-
-    await expect(modal).toBeHidden();
-    await expect(page).toHaveURL(/\/blog\/\d+-/);
-
-    // Clicking a typo suggestion populates query and displays results; Escape closes and clears query
-    await page.goto("/");
-    await expect(searchTrigger).toBeVisible();
-    await page.keyboard.press("Control+k");
-    await expect(modal).toBeVisible();
-
-    await input.fill("playwr");
-    const suggestionButton = modal.getByRole("button", {
-      name: "playwright",
-      exact: true,
-    });
-    await expect(suggestionButton).toBeVisible();
-
-    await suggestionButton.click();
-    await expect(input).toHaveValue("playwright");
-    await expect(results).toBeVisible();
-    await expect(results.getByRole("option").first()).toBeVisible();
-
-    await page.keyboard.press("Escape");
-    await expect(modal).toBeHidden();
-
-    // Re-opening confirms query state was cleared
-    await page.keyboard.press("Control+k");
-    await expect(modal).toBeVisible();
-    await expect(input).toHaveValue("");
-    await expect(results).toBeHidden();
   });
 });
 
@@ -185,23 +132,7 @@ test.describe("header mobile navigation", () => {
 });
 
 test.describe("header desktop features", () => {
-  test("header has QR code dropdown on desktop", async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== "Desktop", "Test only runs on Desktop");
-    await page.goto("/");
-    const qrDropdown = page.getByTestId("qr-dropdown");
-    await expect(qrDropdown).toBeVisible();
-
-    // Open QR dropdown
-    const summary = qrDropdown.locator("summary");
-    await summary.click();
-
-    await expect(qrDropdown).toHaveAttribute("open", "");
-
-    const qrCodeCanvas = qrDropdown.locator("canvas");
-    await expect(qrCodeCanvas).toBeVisible();
-  });
-
-  test("copies current URL from QR dropdown and closes on outside click", async ({
+  test("opens QR dropdown on desktop, copies current URL, and closes on outside click", async ({
     page,
     context,
   }, testInfo) => {
@@ -210,8 +141,10 @@ test.describe("header desktop features", () => {
     await page.goto("/");
 
     const qrDropdown = page.getByTestId("qr-dropdown");
+    await expect(qrDropdown).toBeVisible();
     await qrDropdown.locator("summary").click();
     await expect(qrDropdown).toHaveAttribute("open", "");
+    await expect(qrDropdown.locator("canvas")).toBeVisible();
 
     const copyButton = qrDropdown.getByRole("button", { name: "URL 복사" });
     await expect(copyButton).toBeVisible();

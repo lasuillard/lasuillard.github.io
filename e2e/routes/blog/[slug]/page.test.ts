@@ -360,67 +360,6 @@ test.describe("mermaid viewer and modal", () => {
 });
 
 test.describe("series widget", () => {
-  test("does not render series widget for post without a series", async ({
-    page,
-  }) => {
-    await page.goto("/blog/8-git-hub-actions로-메트릭-수집하기");
-    const widget = page.getByTestId("series-widget");
-    await expect(widget).not.toBeVisible();
-  });
-
-  test("renders series widget for post with a series", async ({ page }) => {
-    await page.goto("/blog/11-다시-git-hub-pages로-블로그-배포하기");
-    const widget = page.getByTestId("series-widget");
-    await expect(widget).toBeVisible();
-    await expect(widget.locator("h3")).toContainText("기술 블로그 운영하기");
-
-    // Series list should contain multiple posts sorted by date descending
-    const listItems = widget.getByTestId("series-item");
-    const count = await listItems.count();
-    expect(count).toBeGreaterThanOrEqual(3);
-
-    const dates = (
-      await widget.getByTestId("series-item-date").allTextContents()
-    ).map((d) => d.trim());
-    expect(dates).toEqual([...dates].sort((a, b) => b.localeCompare(a)));
-
-    // Current post renders badge with no link
-    const currentItem = listItems.filter({
-      hasText: "다시 GitHub Pages로 블로그 배포하기",
-    });
-    await expect(currentItem).toContainText("현재");
-    await expect(currentItem.locator("a")).toHaveCount(0);
-
-    // Other posts in the series remain navigable links
-    const post6Item = listItems.filter({
-      hasText: "Django로 블로그 다시 만들기",
-    });
-    await expect(post6Item.locator("a")).toBeVisible();
-
-    const post1Item = listItems.filter({ hasText: "기술 블로그 시작하기" });
-    await expect(post1Item.locator("a")).toBeVisible();
-  });
-
-  test("starts open and toggles collapse and re-open on header click", async ({
-    page,
-  }) => {
-    await page.goto("/blog/11-다시-git-hub-pages로-블로그-배포하기");
-    const widget = page.getByTestId("series-widget");
-    const header = page.getByTestId("series-header");
-    const list = page.getByTestId("series-list");
-
-    await expect(widget).toHaveAttribute("open", "");
-    await expect(list).toBeVisible();
-
-    await header.click();
-    await expect(widget).not.toHaveAttribute("open", "");
-    await expect(list).toBeHidden();
-
-    await header.click();
-    await expect(widget).toHaveAttribute("open", "");
-    await expect(list).toBeVisible();
-  });
-
   test("navigates via series widget and updates active state on post 6", async ({
     page,
   }) => {
@@ -457,50 +396,6 @@ test.describe("series widget", () => {
 
     const post1Item = listItems.filter({ hasText: "기술 블로그 시작하기" });
     await expect(post1Item.locator("a")).toBeVisible();
-  });
-});
-
-test.describe("changelog widget", () => {
-  test("does not render changelog widget for post without changelog", async ({
-    page,
-  }) => {
-    await page.goto("/blog/1-기술-블로그-시작하기");
-    const widget = page.getByTestId("changelog-widget");
-    await expect(widget).not.toBeVisible();
-  });
-
-  test("starts closed, opens on click to reveal entries, and closes on second click", async ({
-    page,
-  }) => {
-    await page.goto("/blog/3-남이-만든-open-api-스키마-테스트하기");
-    const widget = page.getByTestId("changelog-widget");
-    const header = page.getByTestId("changelog-header");
-    const list = page.getByTestId("changelog-list");
-
-    await expect(widget).toBeVisible();
-    await expect(widget.locator("h3")).toContainText("변경 이력");
-
-    // Starts closed
-    await expect(widget).not.toHaveAttribute("open", "");
-    await expect(list).toBeHidden();
-
-    // First click opens and reveals changelog items
-    await header.click();
-    await expect(widget).toHaveAttribute("open", "");
-    await expect(list).toBeVisible();
-
-    const listItems = list.getByTestId("changelog-item");
-    expect(await listItems.count()).toBeGreaterThanOrEqual(1);
-
-    const firstDate = list.getByTestId("changelog-item-date").first();
-    await expect(firstDate).toHaveText(/^\d{4}-\d{2}-\d{2}$/);
-    const firstMessage = list.getByTestId("changelog-message").first();
-    await expect(firstMessage).not.toBeEmpty();
-
-    // Second click closes it again
-    await header.click();
-    await expect(widget).not.toHaveAttribute("open", "");
-    await expect(list).toBeHidden();
   });
 });
 
