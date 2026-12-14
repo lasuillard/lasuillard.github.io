@@ -1,4 +1,4 @@
-import type { Locale, LocaleConfig, Messages } from "../types.js";
+import type { Locale, LocaleConfig, Messages } from "#lib/i18n/types.js";
 import { koLocale } from "./ko.js";
 
 /** Default locale used across the application. */

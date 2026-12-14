@@ -1,7 +1,7 @@
 import type { StorageAdapter } from "#lib/client/storage.js";
 import { THEME_STORAGE_KEY } from "#lib/client/theme.js";
-import { createThemeService } from "#lib/services/theme.js";
-import { createThemeStore } from "#lib/stores/theme.svelte.js";
+import { ThemeService } from "#lib/services/theme.js";
+import { ThemeStore } from "#lib/stores/theme.svelte.js";
 import { Theme } from "#lib/theme.js";
 import { describe, expect, it, vi } from "vitest";
 
@@ -26,14 +26,14 @@ function createMemoryStorage(
   };
 }
 
-describe("createThemeService", () => {
+describe("ThemeService", () => {
   it("loads a valid JSON-quoted theme from storage on init", () => {
-    const store = createThemeStore();
+    const store = new ThemeStore();
     const storage = createMemoryStorage({
       [THEME_STORAGE_KEY]: JSON.stringify(Theme.Dark),
     });
     const applyThemeToDocument = vi.fn();
-    const service = createThemeService({
+    const service = new ThemeService({
       store,
       storage,
       getPreferredColorScheme: () => Theme.Light,
@@ -49,12 +49,12 @@ describe("createThemeService", () => {
   });
 
   it("loads a valid plain string theme from storage on init", () => {
-    const store = createThemeStore();
+    const store = new ThemeStore();
     const storage = createMemoryStorage({
       [THEME_STORAGE_KEY]: Theme.Dark,
     });
     const applyThemeToDocument = vi.fn();
-    const service = createThemeService({
+    const service = new ThemeService({
       store,
       storage,
       getPreferredColorScheme: () => Theme.Light,
@@ -72,12 +72,12 @@ describe("createThemeService", () => {
   it("falls back to OS color scheme when storage is empty or invalid", () => {
     for (const preferred of [Theme.Dark, Theme.Light]) {
       for (const raw of [undefined, '"cheddar-cheese"', "invalid-theme"]) {
-        const store = createThemeStore();
+        const store = new ThemeStore();
         const storage = createMemoryStorage(
           raw !== undefined ? { [THEME_STORAGE_KEY]: raw } : {},
         );
         const applyThemeToDocument = vi.fn();
-        const service = createThemeService({
+        const service = new ThemeService({
           store,
           storage,
           getPreferredColorScheme: () => preferred,
@@ -102,8 +102,8 @@ describe("createThemeService", () => {
       .mockReturnValueOnce(unsubscribeFirst)
       .mockReturnValueOnce(unsubscribeSecond);
 
-    const service = createThemeService({
-      store: createThemeStore(),
+    const service = new ThemeService({
+      store: new ThemeStore(),
       storage: createMemoryStorage(),
       getPreferredColorScheme: () => Theme.Light,
       applyThemeToDocument: vi.fn(),
@@ -122,11 +122,11 @@ describe("createThemeService", () => {
 
   it("syncs store and document on cross-tab storage updates without rewriting storage", () => {
     let storageCallback: ((theme: Theme) => void) | undefined;
-    const store = createThemeStore();
+    const store = new ThemeStore();
     const storage = createMemoryStorage();
     const applyThemeToDocument = vi.fn();
 
-    const service = createThemeService({
+    const service = new ThemeService({
       store,
       storage,
       getPreferredColorScheme: () => Theme.Light,
@@ -152,10 +152,10 @@ describe("createThemeService", () => {
   });
 
   it("setTheme updates store, applies to document, and persists JSON-serialized theme", () => {
-    const store = createThemeStore();
+    const store = new ThemeStore();
     const storage = createMemoryStorage();
     const applyThemeToDocument = vi.fn();
-    const service = createThemeService({
+    const service = new ThemeService({
       store,
       storage,
       getPreferredColorScheme: () => Theme.Light,
@@ -174,10 +174,10 @@ describe("createThemeService", () => {
   });
 
   it("setTheme throws on invalid theme without mutating state or storage", () => {
-    const store = createThemeStore(Theme.Light);
+    const store = new ThemeStore(Theme.Light);
     const storage = createMemoryStorage();
     const applyThemeToDocument = vi.fn();
-    const service = createThemeService({
+    const service = new ThemeService({
       store,
       storage,
       getPreferredColorScheme: () => Theme.Light,
@@ -194,10 +194,10 @@ describe("createThemeService", () => {
   });
 
   it("toggleTheme flips between Light and Dark and persists each change", () => {
-    const store = createThemeStore(Theme.Light);
+    const store = new ThemeStore(Theme.Light);
     const storage = createMemoryStorage();
     const applyThemeToDocument = vi.fn();
-    const service = createThemeService({
+    const service = new ThemeService({
       store,
       storage,
       getPreferredColorScheme: () => Theme.Light,

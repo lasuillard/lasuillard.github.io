@@ -1,18 +1,18 @@
 import { SEARCH_INDEX_OPTIONS, type SearchDocument } from "#lib/search.js";
-import { createSearchStore, searchStore } from "#lib/stores/search.svelte.js";
+import { SearchStore, searchStore } from "#lib/stores/search.svelte.js";
 import MiniSearch from "minisearch";
 import { describe, expect, it } from "vitest";
 
-describe("createSearchStore", () => {
+describe("SearchStore", () => {
   it("initializes in idle state with no engine or error", () => {
-    const store = createSearchStore();
+    const store = new SearchStore();
     expect(store.status).toBe("idle");
     expect(store.engine).toBeUndefined();
     expect(store.error).toBeUndefined();
   });
 
   it("transitions through loading, ready, error, and reset states", () => {
-    const store = createSearchStore();
+    const store = new SearchStore();
     const engine = new MiniSearch<SearchDocument>(SEARCH_INDEX_OPTIONS);
     const fallback = new MiniSearch<SearchDocument>(SEARCH_INDEX_OPTIONS);
     const failure = new Error("network error");
@@ -38,8 +38,8 @@ describe("createSearchStore", () => {
   });
 
   it("keeps separate instances isolated and exposes singleton searchStore", () => {
-    const first = createSearchStore();
-    const second = createSearchStore();
+    const first = new SearchStore();
+    const second = new SearchStore();
     const engine = new MiniSearch<SearchDocument>(SEARCH_INDEX_OPTIONS);
 
     first.setEngine(engine);

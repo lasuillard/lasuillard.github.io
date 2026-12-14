@@ -113,6 +113,9 @@
   "imports": {
     "#lib/*": "./src/lib/*",
     "#components/*": "./src/components/*",
-    "#routes/*": "./src/routes/*"
+    "#routes/*": "./src/routes/*",
+    "#src/*": "./src/*",
+    "#tests/*": "./tests/*",
+    "#e2e/*": "./e2e/*.ts"
   }
 }

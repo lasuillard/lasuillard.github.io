@@ -1,4 +1,4 @@
-import { expect, test } from "../../fixtures";
+import { expect, test } from "#e2e/fixtures";
 
 test.describe("visual regression", () => {
   // Captures the full blog index page.
@@ -36,6 +36,19 @@ test.describe("visual regression", () => {
     await page.waitForTimeout(350);
 
     await expect(page).toHaveScreenshot("blog-index-large.png", {
+      fullPage: true,
+    });
+  });
+
+  test("blog index page with unknown tag", async ({ page }) => {
+    await page.goto("/blog?tag=nonexistent-tag");
+
+    const postsSection = page.getByTestId("posts");
+    await expect(postsSection).toContainText(
+      '"nonexistent-tag"에 관한 글이 없습니다.',
+    );
+
+    await expect(page).toHaveScreenshot("blog-index-empty-tag.png", {
       fullPage: true,
     });
   });

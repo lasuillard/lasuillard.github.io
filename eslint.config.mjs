@@ -18,6 +18,12 @@ const browserGlobals = {
 // @ts-expect-error Ignore for now
 delete browserGlobals["AudioWorkletGlobalScope"];
 
+const noParentRelativeImportPattern = {
+  regex: "^\\.\\./",
+  message:
+    "Parent directory relative imports (../) are not allowed; use #* subpath imports or same-directory (./) imports.",
+};
+
 export default ts.config(
   includeIgnoreFile(gitignorePath, { gitignoreResolution: true }),
   js.configs.recommended,
@@ -47,6 +53,12 @@ export default ts.config(
     rules: {
       "@typescript-eslint/no-explicit-any": "off",
       "svelte/no-navigation-without-resolve": "off",
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [noParentRelativeImportPattern],
+        },
+      ],
     },
   },
   {
@@ -56,15 +68,11 @@ export default ts.config(
         "error",
         {
           patterns: [
+            noParentRelativeImportPattern,
             {
               regex: "^#lib/(?:client|stores|services)(?:/|$)",
               message:
                 "Server modules must not import from #lib/client, #lib/stores, or #lib/services.",
-            },
-            {
-              regex: "^\\.\\.?/(?:.*/)?(?:client|stores|services)(?:/|$)",
-              message:
-                "Server modules must not import from client, stores, or services via relative paths.",
             },
           ],
         },
@@ -77,23 +85,12 @@ export default ts.config(
       "no-restricted-imports": [
         "error",
         {
-          paths: [
-            {
-              name: "svelte-persisted-store",
-              message:
-                "Stores must remain ephemeral; use #lib/services/* for persistence.",
-            },
-          ],
           patterns: [
+            noParentRelativeImportPattern,
             {
               regex: "^#lib/(?:client|services|server)(?:/|$)",
               message:
                 "Stores must remain ephemeral and must not import from #lib/client, #lib/services, or #lib/server.",
-            },
-            {
-              regex: "^\\.\\.?/(?:.*/)?(?:client|services|server)(?:/|$)",
-              message:
-                "Stores must not import from client, services, or server via relative paths.",
             },
           ],
         },
@@ -107,15 +104,11 @@ export default ts.config(
         "error",
         {
           patterns: [
+            noParentRelativeImportPattern,
             {
               regex: "^#lib/(?:server|stores|services)(?:/|$)",
               message:
                 "Client adapters must not import from #lib/server, #lib/stores, or #lib/services.",
-            },
-            {
-              regex: "^\\.\\.?/(?:.*/)?(?:server|stores|services)(?:/|$)",
-              message:
-                "Client adapters must not import from server, stores, or services via relative paths.",
             },
           ],
         },
@@ -129,16 +122,11 @@ export default ts.config(
         "error",
         {
           patterns: [
+            noParentRelativeImportPattern,
             {
               regex: "^#lib/(?:server|client|stores|services)(?:/|$)",
               message:
                 "i18n modules must remain pure/isomorphic and must not import from #lib/server, #lib/client, #lib/stores, or #lib/services.",
-            },
-            {
-              regex:
-                "^\\.\\.?/(?:.*/)?(?:server|client|stores|services)(?:/|$)",
-              message:
-                "i18n modules must not import from server, client, stores, or services via relative paths.",
             },
           ],
         },

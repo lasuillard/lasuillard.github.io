@@ -9,7 +9,7 @@
   import { themeStore } from "#lib/stores/theme.svelte.js";
   import { Theme } from "#lib/theme.js";
   import { fade } from "svelte/transition";
-  import "../app.css";
+  import "#src/app.css";
 
   let { data, children } = $props();
 

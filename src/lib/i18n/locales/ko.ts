@@ -1,5 +1,5 @@
 import { ko } from "date-fns/locale";
-import type { LocaleConfig } from "../types.js";
+import type { LocaleConfig } from "#lib/i18n/types.js";
 
 const SITE_TITLE = "lasuillard's Blog";
 const SITE_DESCRIPTION = "lasuillard's blog.";

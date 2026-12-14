@@ -1,5 +1,5 @@
-import { expect, test } from "../../../fixtures";
-import { expectToHaveScreenshot, stubUtterances } from "../../../helpers";
+import { expect, test } from "#e2e/fixtures";
+import { expectToHaveScreenshot, stubUtterances } from "#e2e/helpers";
 
 test.beforeEach(async ({ page }) => {
   await stubUtterances(page);

@@ -1,7 +1,4 @@
-import {
-  createBrowserStorage,
-  type StorageAdapter,
-} from "#lib/client/storage.js";
+import { BrowserStorage, type StorageAdapter } from "#lib/client/storage.js";
 import {
   applyThemeToDocument,
   getPreferredColorScheme,
@@ -20,63 +17,64 @@ export interface ThemeServiceDeps {
   watchThemeStorage: (onThemeChange: (theme: Theme) => void) => () => void;
 }
 
-export interface ThemeService {
-  init(): Theme;
-  setTheme(theme: Theme): void;
-  toggleTheme(): Theme;
-  destroy(): void;
-}
-
 /**
- * Create a theme service orchestrating reactive store state, document theme sync,
+ * Theme service orchestrating reactive store state, document theme sync,
  * storage persistence, and cross-tab updates.
- * @param deps Optional dependency overrides for testing.
- * @returns Configured {@link ThemeService}.
  */
-export function createThemeService(
-  deps: Partial<ThemeServiceDeps> = {},
-): ThemeService {
-  const store = deps.store ?? themeStore;
-  const storage = deps.storage ?? createBrowserStorage();
-  const getPreferred = deps.getPreferredColorScheme ?? getPreferredColorScheme;
-  const applyToDocument = deps.applyThemeToDocument ?? applyThemeToDocument;
-  const watchStorage = deps.watchThemeStorage ?? watchThemeStorage;
+export class ThemeService {
+  #store: ThemeStore;
+  #storage: StorageAdapter;
+  #getPreferred: () => Theme;
+  #applyToDocument: (theme: Theme) => void;
+  #watchStorage: (onThemeChange: (theme: Theme) => void) => () => void;
+  #unsubscribeStorage: (() => void) | undefined;
 
-  let unsubscribeStorage: (() => void) | undefined;
+  /**
+   * Create a theme service.
+   * @param deps Optional dependency overrides for testing.
+   */
+  constructor(deps: Partial<ThemeServiceDeps> = {}) {
+    this.#store = deps.store ?? themeStore;
+    this.#storage = deps.storage ?? new BrowserStorage();
+    this.#getPreferred =
+      deps.getPreferredColorScheme ?? getPreferredColorScheme;
+    this.#applyToDocument = deps.applyThemeToDocument ?? applyThemeToDocument;
+    this.#watchStorage = deps.watchThemeStorage ?? watchThemeStorage;
+  }
 
   /**
    * Synchronize both the reactive store and root DOM attribute to a validated theme.
    * @param theme Valid theme to apply.
    */
-  function applyResolvedTheme(theme: Theme) {
-    store.set(theme);
-    applyToDocument(theme);
+  #applyResolvedTheme(theme: Theme): void {
+    this.#store.set(theme);
+    this.#applyToDocument(theme);
   }
 
   /**
    * Unsubscribe any active cross-tab storage listener.
    */
-  function destroy() {
-    unsubscribeStorage?.();
-    unsubscribeStorage = undefined;
+  destroy(): void {
+    this.#unsubscribeStorage?.();
+    this.#unsubscribeStorage = undefined;
   }
 
   /**
    * Initialize the theme from storage or OS preference and subscribe to cross-tab updates.
    * @returns Resolved initial {@link Theme}.
    */
-  function init(): Theme {
-    destroy();
+  init(): Theme {
+    this.destroy();
 
-    const stored = parseStoredTheme(storage.getItem(THEME_STORAGE_KEY));
-    const resolved = stored ?? getPreferred();
+    const stored = parseStoredTheme(this.#storage.getItem(THEME_STORAGE_KEY));
+    const resolved = stored ?? this.#getPreferred();
     console.debug(`Initialized theme: "${resolved}"`);
 
-    applyResolvedTheme(resolved);
+    this.#applyResolvedTheme(resolved);
 
-    unsubscribeStorage = watchStorage((nextTheme) => {
+    this.#unsubscribeStorage = this.#watchStorage((nextTheme) => {
       if (isTheme(nextTheme)) {
-        applyResolvedTheme(nextTheme);
+        this.#applyResolvedTheme(nextTheme);
       }
     });
 
@@ -87,12 +85,12 @@ export function createThemeService(
    * Validate, apply, and persist the specified theme.
    * @param theme Theme to activate.
    */
-  function setTheme(theme: Theme) {
+  setTheme(theme: Theme): void {
     if (!isTheme(theme)) {
       throw new Error(`Invalid theme: ${String(theme)}`);
     }
-    applyResolvedTheme(theme);
-    storage.setItem(THEME_STORAGE_KEY, JSON.stringify(theme));
+    this.#applyResolvedTheme(theme);
+    this.#storage.setItem(THEME_STORAGE_KEY, JSON.stringify(theme));
     console.debug(`Theme changed to "${theme}"`);
   }
 
@@ -100,21 +98,15 @@ export function createThemeService(
    * Toggle between {@link Theme.Dark} and {@link Theme.Light}, updating DOM and persistence.
    * @returns Newly activated {@link Theme}.
    */
-  function toggleTheme(): Theme {
-    const nextTheme = store.current === Theme.Dark ? Theme.Light : Theme.Dark;
-    setTheme(nextTheme);
+  toggleTheme(): Theme {
+    const nextTheme =
+      this.#store.current === Theme.Dark ? Theme.Light : Theme.Dark;
+    this.setTheme(nextTheme);
     return nextTheme;
   }
-
-  return {
-    init,
-    setTheme,
-    toggleTheme,
-    destroy,
-  };
 }
 
 /**
  * Default application-wide theme service singleton.
  */
-export const themeService = createThemeService();
+export const themeService = new ThemeService();

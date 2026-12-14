@@ -47,7 +47,33 @@ If you prefer a Dev Container, configuration is provided ([devcontainer.json](./
 
 ## Verifying changes
 
-Before you push your code, verify that it follows the project's coding standards. Run `just ci` to run all checks, or rely on the `pre-commit` hooks.
+Before you push your code, verify that it follows the project's coding standards. Run `just ci` to run all checks (`fmt:check`, `lint`, `check`, `test`, `build`, `e2e`), or rely on the `pre-commit` hooks.
+
+## Architecture and conventions
+
+### Library boundaries (`src/lib/`)
+
+ESLint `no-restricted-imports` rules enforce strict separation across modules and forbid parent-directory (`../`) relative imports globally (use `#lib/*`, `#components/*`, `#routes/*`, `#src/*`, `#tests/*`, `#e2e/*`, or same-directory `./` imports):
+
+- `src/lib/stores/`: Ephemeral reactive Svelte 5 rune stores (no persistence or browser I/O).
+- `src/lib/services/`: Orchestration services with dependency injection wiring stores, browser adapters, and side effects.
+- `src/lib/client/`: Browser-only adapters (`storage`, `theme`, `clipboard`, `mermaid`, `scroll-tracker`).
+- `src/lib/server/`: Server/build-only loaders and markdown pipeline (`post`, `markdown`).
+- `src/lib/i18n/`: Pure isomorphic typed message catalog (`m`) and locale-aware date formatters.
+
+### Code and content guidelines
+
+- Use TypeScript and Svelte 5 runes (`$state`, `$derived`, `$props`, etc.), encapsulating stateful stores, services, and client managers as classes (`ThemeStore`, `SearchStore`, `ThemeService`, `SearchService`, `BrowserStorage`, `ScrollTracker`).
+- Use Korean for all user-facing text, centralized in `src/lib/i18n/` rather than hardcoded in components.
+- Use `route()` from `#lib/urls.js` when building URLs with query strings.
+- Use Heroicons via `svelte-heros-v2` (default `outline` variation; pass `color` and `strokeWidth` props) for standard UI icons; place custom SVG icons under `src/components/icon/` only for brand or non-Heroicon icons.
+- Do not create or modify blog posts or metadata under `static/posts/` as test fixtures.
+
+## Testing strategy
+
+- **Unit tests** (`tests/lib/` excluding `client/`, `tests/hooks.client.test.ts`, `tests/routes/**/{server,page.server}.test.ts` — Node env): Test pure core logic, ephemeral stores, DI-mocked services, and server loaders.
+- **Component & client tests** (`tests/components/`, `tests/lib/client/`, `tests/routes/` UI tests — `happy-dom` env): Test internal state transitions, client browser adapters, and semantic accessibility hooks (`aria-current`, `aria-selected`, `role`, `data-copied`) rather than CSS classes or raw HTML snapshots.
+- **E2E tests** (`e2e/routes/` — Playwright across `Mobile L`, `Tablet`, `Desktop`): Test real-browser user behaviors, end-to-end flows, and visual regression snapshots (stub external widgets like `utteranc.es` deterministically via `e2e/helpers.ts`).
 
 ## Deploying the application
 

@@ -1,5 +1,5 @@
-import { expect, test } from "../fixtures";
-import { stubUtterances } from "../helpers";
+import { expect, test } from "#e2e/fixtures";
+import { stubUtterances } from "#e2e/helpers";
 
 test.describe("visual regression", () => {
   test("about me page", async ({ page }) => {
@@ -178,5 +178,6 @@ test.describe("error page", () => {
     expect(unknownRouteResponse?.status()).toBe(404);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("404");
     await expect(page.getByTestId("main")).toContainText("Not Found");
+    await expect(page).toHaveScreenshot("error-404.png", { fullPage: true });
   });
 });

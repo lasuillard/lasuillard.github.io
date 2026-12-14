@@ -4,8 +4,8 @@ import {
   toSearchDocument,
   type SearchDocument,
 } from "#lib/search.js";
-import { createSearchService } from "#lib/services/search.js";
-import { createSearchStore } from "#lib/stores/search.svelte.js";
+import { SearchService } from "#lib/services/search.js";
+import { SearchStore } from "#lib/stores/search.svelte.js";
 import MiniSearch from "minisearch";
 import { describe, expect, it, vi } from "vitest";
 
@@ -41,18 +41,18 @@ function createSerializedIndex(posts = [createTestPost()]) {
   return miniSearch.toJSON();
 }
 
-describe("createSearchService", () => {
+describe("SearchService", () => {
   it("fetches and deserializes a valid prebuilt search index (serializationVersion: 2)", async () => {
     const serialized = createSerializedIndex();
     expect(serialized.serializationVersion).toBe(2);
 
-    const store = createSearchStore();
+    const store = new SearchStore();
     const mockFetch = vi.fn<typeof fetch>().mockResolvedValue({
       ok: true,
       json: async () => serialized,
     } as Response);
 
-    const service = createSearchService({ store, fetch: mockFetch });
+    const service = new SearchService({ store, fetch: mockFetch });
     const engine = await service.init();
 
     expect(mockFetch).toHaveBeenCalledTimes(1);
@@ -77,8 +77,8 @@ describe("createSearchService", () => {
         }),
     );
 
-    const store = createSearchStore();
-    const service = createSearchService({ store, fetch: mockFetch });
+    const store = new SearchStore();
+    const service = new SearchService({ store, fetch: mockFetch });
 
     const firstPromise = service.init();
     const secondPromise = service.init();
@@ -117,8 +117,8 @@ describe("createSearchService", () => {
         json: async () => serialized,
       } as Response);
 
-    const store = createSearchStore();
-    const service = createSearchService({ store, fetch: mockFetch });
+    const store = new SearchStore();
+    const service = new SearchService({ store, fetch: mockFetch });
 
     const fallback = await service.init();
     expect(fallback.documentCount).toBe(0);
@@ -141,8 +141,8 @@ describe("createSearchService", () => {
       json: async () => ({ invalid: true }),
     } as Response);
 
-    const store = createSearchStore();
-    const service = createSearchService({ store, fetch: mockFetch });
+    const store = new SearchStore();
+    const service = new SearchService({ store, fetch: mockFetch });
 
     const engine = await service.init();
     expect(engine.documentCount).toBe(0);
@@ -151,8 +151,8 @@ describe("createSearchService", () => {
   });
 
   it("indexes posts on the fly with loadFromPosts", async () => {
-    const store = createSearchStore();
-    const service = createSearchService({ store });
+    const store = new SearchStore();
+    const service = new SearchService({ store });
     const post = createTestPost("42", "Dynamic indexing test content.");
 
     const engine = await service.loadFromPosts([post]);
@@ -171,8 +171,8 @@ describe("createSearchService", () => {
         }),
     );
 
-    const store = createSearchStore();
-    const service = createSearchService({ store, fetch: mockFetch });
+    const store = new SearchStore();
+    const service = new SearchService({ store, fetch: mockFetch });
 
     const pending = service.init();
     expect(store.status).toBe("loading");
@@ -205,8 +205,8 @@ describe("createSearchService", () => {
         }),
     );
 
-    const store = createSearchStore();
-    const service = createSearchService({ store, fetch: mockFetch });
+    const store = new SearchStore();
+    const service = new SearchService({ store, fetch: mockFetch });
 
     const pendingInit = service.init();
     expect(store.status).toBe("loading");
@@ -237,8 +237,8 @@ describe("createSearchService", () => {
         }),
     );
 
-    const store = createSearchStore();
-    const service = createSearchService({ store, fetch: mockFetch });
+    const store = new SearchStore();
+    const service = new SearchService({ store, fetch: mockFetch });
 
     const first = service.init();
     const second = service.init();

@@ -1,14 +1,14 @@
 // @vitest-environment happy-dom
-import { createBrowserStorage } from "#lib/client/storage.js";
+import { BrowserStorage } from "#lib/client/storage.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-describe("createBrowserStorage", () => {
+describe("BrowserStorage", () => {
   beforeEach(() => {
     localStorage.clear();
   });
 
   it("reads, writes, and removes items from localStorage", () => {
-    const storage = createBrowserStorage();
+    const storage = new BrowserStorage();
 
     expect(storage.getItem("theme")).toBeNull();
     storage.setItem("theme", '"black"');
@@ -33,7 +33,7 @@ describe("createBrowserStorage", () => {
       }),
     } as unknown as Storage;
 
-    const storage = createBrowserStorage(() => brokenStorage);
+    const storage = new BrowserStorage(() => brokenStorage);
 
     expect(storage.getItem("k")).toBeNull();
     expect(() => storage.setItem("k", "v")).not.toThrow();
@@ -43,7 +43,7 @@ describe("createBrowserStorage", () => {
 
   it("handles storage getter throwing SecurityError safely", () => {
     const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const storage = createBrowserStorage(() => {
+    const storage = new BrowserStorage(() => {
       throw new DOMException("Access denied", "SecurityError");
     });
 

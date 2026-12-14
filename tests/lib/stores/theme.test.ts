@@ -1,23 +1,23 @@
-import { createThemeStore, themeStore } from "#lib/stores/theme.svelte.js";
+import { ThemeStore, themeStore } from "#lib/stores/theme.svelte.js";
 import { Theme } from "#lib/theme.js";
 import { describe, expect, it } from "vitest";
 
-describe("createThemeStore", () => {
+describe("ThemeStore", () => {
   it("defaults to Theme.Light", () => {
-    const store = createThemeStore();
+    const store = new ThemeStore();
     expect(store.current).toBe(Theme.Light);
   });
 
   it("accepts a valid initial theme and falls back to Theme.Light when invalid", () => {
-    const darkStore = createThemeStore(Theme.Dark);
+    const darkStore = new ThemeStore(Theme.Dark);
     expect(darkStore.current).toBe(Theme.Dark);
 
-    const invalidStore = createThemeStore("invalid" as Theme);
+    const invalidStore = new ThemeStore("invalid" as Theme);
     expect(invalidStore.current).toBe(Theme.Light);
   });
 
   it("updates current theme via set and resets back to Theme.Light", () => {
-    const store = createThemeStore();
+    const store = new ThemeStore();
     store.set(Theme.Dark);
     expect(store.current).toBe(Theme.Dark);
 
@@ -26,7 +26,7 @@ describe("createThemeStore", () => {
   });
 
   it("throws when setting an invalid theme without mutating state", () => {
-    const store = createThemeStore(Theme.Dark);
+    const store = new ThemeStore(Theme.Dark);
     expect(() => store.set("cheesy-pizza" as Theme)).toThrowError(
       /^Invalid theme: (.+)$/,
     );
@@ -34,8 +34,8 @@ describe("createThemeStore", () => {
   });
 
   it("keeps separate store instances isolated", () => {
-    const first = createThemeStore();
-    const second = createThemeStore();
+    const first = new ThemeStore();
+    const second = new ThemeStore();
 
     first.set(Theme.Dark);
     expect(first.current).toBe(Theme.Dark);
