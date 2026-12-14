@@ -6,14 +6,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 describe("ChangelogWidget", () => {
   beforeEach(() => {
     vi.useFakeTimers();
-    vi.setSystemTime(new Date("2026-03-20T12:00:00+09:00"));
+    vi.setSystemTime(new Date(2026, 2, 20, 12, 0));
   });
 
   it("renders changelog entries in descending chronological order and badges only the latest", () => {
     const changelogs = [
-      { date: new Date("2025-01-10T12:00:00+09:00"), message: "첫 번째 변경" },
-      { date: new Date("2026-03-15T12:00:00+09:00"), message: "세 번째 변경" },
-      { date: new Date("2025-06-20T12:00:00+09:00"), message: "두 번째 변경" },
+      { date: new Date(2025, 0, 10, 12, 0), message: "첫 번째 변경" },
+      { date: new Date(2026, 2, 15, 12, 0), message: "세 번째 변경" },
+      { date: new Date(2025, 5, 20, 12, 0), message: "두 번째 변경" },
     ];
 
     const { getByTestId, getAllByTestId } = render(ChangelogWidget, {
@@ -54,7 +54,7 @@ describe("ChangelogWidget", () => {
 
   it("toggles details open and closed when clicking summary", async () => {
     const changelogs = [
-      { date: new Date("2026-03-18T12:00:00+09:00"), message: "단일 업데이트" },
+      { date: new Date(2026, 2, 18, 12, 0), message: "단일 업데이트" },
     ];
 
     const { getByTestId } = render(ChangelogWidget, { changelogs });
@@ -72,7 +72,7 @@ describe("ChangelogWidget", () => {
 
   it('displays "오늘" when the latest changelog was posted today', () => {
     const changelogs = [
-      { date: new Date("2026-03-20T12:00:00+09:00"), message: "오늘 업데이트" },
+      { date: new Date(2026, 2, 20, 12, 0), message: "오늘 업데이트" },
     ];
 
     const { getByTestId } = render(ChangelogWidget, { changelogs });
