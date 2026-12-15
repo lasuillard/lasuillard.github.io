@@ -1,4 +1,3 @@
-// @vitest-environment happy-dom
 import { parse } from "#lib/server/markdown.js";
 import { describe, expect, it } from "vitest";
 
@@ -13,7 +12,7 @@ preview: ./preview.png
 # Lorem Ipsum
 
 Lorem Ipsum is simply dummy text of the printing and typesetting industry.`,
-      { filepath: "/posts/my-post/index.md" }, // Don't care in this test case
+      { filepath: "/posts/my-post/index.md" },
     );
     expect(result.frontMatter).toEqual({
       message: "Hello, World!",
@@ -27,12 +26,28 @@ Lorem Ipsum is simply dummy text of the printing and typesetting industry.`,
 		`);
   });
 
+  it("strips __PROJECT_ROOT__ and leading /static prefix when resolving relative asset URLs", async () => {
+    const result = await parse(
+      `---
+preview: ./thumb.png
+---
+
+![Shot](./shot.png)
+<img src="./diagram.png" alt="Diagram" />`,
+      { filepath: `${__PROJECT_ROOT__}/static/posts/42/index.md` },
+    );
+
+    expect(result.frontMatter.preview).toBe("/posts/42/thumb.png");
+    expect(result.content).toContain("![Shot](/posts/42/shot.png)");
+    expect(result.content).toContain('<img src="/posts/42/diagram.png"');
+  });
+
   it("should work with no problem if there is no front matter", async () => {
     const result = await parse(
       `# Lorem Ipsum
 
 Lorem Ipsum is simply dummy text of the printing and typesetting industry.`,
-      { filepath: "" }, // Don't care in this test case
+      { filepath: "" },
     );
     expect(result.frontMatter).toEqual({});
     expect(result.content).toMatchInlineSnapshot(`
@@ -44,10 +59,9 @@ Lorem Ipsum is simply dummy text of the printing and typesetting industry.`,
   });
 
   it("rewrite relative paths in markdown images", async () => {
-    const result = await parse(
-      "![Preview](./preview.png)",
-      { filepath: "/posts/my-post/index.md" }, // Don't care in this test case
-    );
+    const result = await parse("![Preview](./preview.png)", {
+      filepath: "/posts/my-post/index.md",
+    });
 
     expect(result.frontMatter).toEqual({});
     expect(result.content).toMatchInlineSnapshot(`
@@ -59,7 +73,7 @@ Lorem Ipsum is simply dummy text of the printing and typesetting industry.`,
   it("rewrite /static paths in HTML img elements", async () => {
     const result = await parse(
       '<img src="./diagram.png" alt="Diagram" width="50%" />',
-      { filepath: "/posts/my-post/index.md" }, // Don't care in this test case
+      { filepath: "/posts/my-post/index.md" },
     );
 
     expect(result.frontMatter).toEqual({});
@@ -72,8 +86,6 @@ Lorem Ipsum is simply dummy text of the printing and typesetting industry.`,
   });
 
   it("handles multiple frontmatter blocks", async () => {
-    // The markdown parser seems to only process the first frontmatter block
-    // So let's test that it parses correctly and doesn't crash
     const result = await parse(
       `---
 message: "First"
@@ -86,7 +98,6 @@ message: "Second"
       { filepath: "/posts/test/index.md" },
     );
 
-    // Should only parse the first frontmatter block
     expect(result.frontMatter).toEqual({ message: "First" });
     expect(result.content).toContain("# Content");
   });
@@ -96,7 +107,6 @@ message: "Second"
       filepath: "/posts/test/index.md",
     });
 
-    // Should not crash and keep original HTML
     expect(result.content).toContain('<img alt="No source" />');
   });
 
@@ -110,7 +120,6 @@ preview: https://example.com/preview.png
       { filepath: "/posts/test/index.md" },
     );
 
-    // Remote URLs should remain unchanged
     expect(result.frontMatter.preview).toBe("https://example.com/preview.png");
     expect(result.content).toContain("https://example.com/image.png");
   });

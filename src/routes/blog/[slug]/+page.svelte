@@ -1,11 +1,10 @@
 <script lang="ts">
   import Markdown from "#components/content/Markdown.svelte";
   import TagBadge from "#components/content/TagBadge.svelte";
-  import CalendarDaysIcon from "#components/icon/CalendarDays.svelte";
-  import { formatRelativeDate } from "#lib/utils.js";
-  import { format } from "date-fns";
+  import { ScrollTracker } from "#lib/client/scroll-tracker.svelte.js";
+  import { formatPublishedDate } from "#lib/i18n/index.js";
+  import CalendarDays from "svelte-heros-v2/CalendarDays.svelte";
   import Comment from "./Comment.svelte";
-  import { ScrollTracker } from "./scroll-tracking.svelte.js";
   import ChangelogWidget from "./ChangelogWidget.svelte";
   import SeriesWidget from "./SeriesWidget.svelte";
   import Toc from "./Toc.svelte";
@@ -56,13 +55,12 @@
             <div
               class="text-base-content/60 mt-2 flex items-center gap-2 font-medium"
             >
-              <CalendarDaysIcon class="h-5 w-5" />
+              <CalendarDays class="h-5 w-5" />
               <time
                 datetime={metadata.publicationDate.toISOString()}
                 role="time"
               >
-                {formatRelativeDate(metadata.publicationDate, today)}
-                ({format(metadata.publicationDate, "yyyy년 M월 d일")})
+                {formatPublishedDate(metadata.publicationDate, today)}
               </time>
             </div>
             {#if metadata.summary}

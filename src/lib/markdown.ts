@@ -1,3 +1,4 @@
+import { m } from "#lib/i18n/index.js";
 import { definer as terraform } from "@taga3s/highlightjs-terraform";
 import type { Element, Root } from "hast";
 import powershell from "highlight.js/lib/languages/powershell";
@@ -65,7 +66,8 @@ const processor = unified()
   .use(remarkRehype, {
     // Currently there is no user uploaded documents might harmful
     allowDangerousHtml: true,
-    footnoteLabel: "🔗 각주",
+    footnoteLabel: m.markdown.footnoteLabel,
+    footnoteBackLabel: m.markdown.footnoteBackLabel,
   })
   .use(rehypeMermaid, { strategy: "pre-mermaid" }) // Let client render it
   .use(rehypeTableScroll)

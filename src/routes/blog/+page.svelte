@@ -5,6 +5,7 @@
   import Pagination from "./Pagination.svelte";
 
   import { PAGE_SIZE } from "#lib/constants.js";
+  import { m } from "#lib/i18n/index.js";
   import { route } from "#lib/urls.js";
   import { fade, fly } from "svelte/transition";
   import { flip } from "svelte/animate";
@@ -93,7 +94,7 @@
           class:active={!selectedTag}
           class="flex justify-between py-2.5 text-base font-medium"
         >
-          <span>전체보기</span>
+          <span>{m.blog.allPosts}</span>
           <span class="badge badge-sm badge-ghost">{allPosts.length}</span>
         </a>
       </li>
@@ -112,7 +113,7 @@
         </li>
       {/each}
     {:else}
-      <p class="text-base-content/70 p-4 text-sm">아직 태그가 없습니다.</p>
+      <p class="text-base-content/70 p-4 text-sm">{m.blog.emptyTags}</p>
     {/if}
   </ul>
 {/snippet}
@@ -127,10 +128,13 @@
       >
         <summary class="collapse-title text-lg font-bold">
           {#if selectedTag}
-            <span class="text-primary">"{selectedTag}"</span>
-            ({filteredPosts.length})
+            {#each m.blog.selectedTagSummary(selectedTag, filteredPosts.length) as segment, i (i)}
+              {#if segment.type === "tag"}<span class="text-primary">
+                  {segment.value}
+                </span>{:else}{segment.value}{/if}
+            {/each}
           {:else}
-            전체보기 ({allPosts.length})
+            {m.blog.allPostsCount(allPosts.length)}
           {/if}
         </summary>
         <div class="collapse-content px-2 pb-2">
@@ -146,7 +150,7 @@
         <h2
           class="text-base-content bg-base-100/90 sticky top-0 z-10 mb-6 py-2 text-sm font-bold tracking-widest uppercase backdrop-blur-sm"
         >
-          태그 분류
+          {m.blog.tagCategoriesTitle}
         </h2>
         {@render tagsList()}
       </div>
@@ -180,13 +184,13 @@
           <div
             class="text-base-content/70 col-span-full py-20 text-center text-lg"
           >
-            "{selectedTag}"에 관한 글이 없습니다.
+            {m.blog.emptyByTag(selectedTag)}
           </div>
         {:else}
           <div
             class="text-base-content/70 col-span-full py-20 text-center text-lg"
           >
-            아직 쓴 글이 없습니다.
+            {m.blog.emptyPosts}
           </div>
         {/if}
       </div>

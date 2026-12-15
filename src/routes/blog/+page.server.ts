@@ -1,3 +1,4 @@
+import { m } from "#lib/i18n/index.js";
 import { postRepository } from "#lib/server/post.js";
 import type { PageServerLoad } from "./$types";
 
@@ -6,9 +7,8 @@ export const load: PageServerLoad = async () => {
 
   return {
     meta: {
-      title: "Blog",
-      description:
-        "My writing about almost everything but primarily on S/W development.",
+      title: m.meta.blogTitle,
+      description: m.meta.blogDescription,
     },
     allPosts,
   };

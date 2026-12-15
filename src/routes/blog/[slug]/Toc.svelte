@@ -1,5 +1,6 @@
 <script lang="ts">
   import TocTree from "./TocTree.svelte";
+  import { m } from "#lib/i18n/index.js";
   import { makeToc, type TreeNode, type TreeSource } from "#lib/toc.js";
   import { onMount } from "svelte";
 
@@ -55,7 +56,7 @@
 
 <aside
   data-testid="toc"
-  aria-label="목차"
+  aria-label={m.toc.label}
   class={"fixed top-24 right-4 z-50 transition-all duration-300 select-none lg:top-32 lg:right-8 " +
     (isHovered
       ? "border-base-200 bg-base-100/90 max-h-[calc(100vh-8rem)] w-fit max-w-[85vw] min-w-50 overflow-x-hidden overflow-y-auto rounded-2xl border p-6 shadow-2xl backdrop-blur-md lg:max-w-112.5"
@@ -71,7 +72,7 @@
     <button
       type="button"
       class="cursor-pointer border-none bg-transparent p-0 text-left outline-none"
-      aria-label="목차 열기"
+      aria-label={m.toc.openLabel}
       aria-expanded="false"
       onclick={() => {
         isHovered = true;
@@ -82,7 +83,7 @@
       {/each}
     </button>
   {:else}
-    <nav aria-label="목차 링크">
+    <nav aria-label={m.toc.linksLabel}>
       {#each rootHeadings as root (root.data.textContent)}
         <TocTree tree={root} {activeId} {isHovered} />
       {/each}

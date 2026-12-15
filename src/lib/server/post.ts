@@ -5,13 +5,20 @@ import { kebabCase } from "#lib/utils.js";
 import path from "node:path";
 import { z } from "zod";
 
+export type PostFileResolvers = Record<string, () => Promise<unknown>>;
+
 export class PostRepository {
   private posts: Post[];
   private maxPosts?: number;
+  private postFiles?: PostFileResolvers;
 
-  constructor({ maxPosts }: { maxPosts?: number } = {}) {
+  constructor({
+    maxPosts,
+    postFiles,
+  }: { maxPosts?: number; postFiles?: PostFileResolvers } = {}) {
     this.posts = [];
     this.maxPosts = maxPosts;
+    this.postFiles = postFiles;
   }
 
   /**
@@ -23,11 +30,13 @@ export class PostRepository {
       return this.posts;
     }
 
-    // Retrieve all post files from the filesystem
-    const allPostFiles = import.meta.glob(`/static/posts/*/index.md`, {
-      query: "?raw",
-      import: "default",
-    });
+    // Retrieve all post files from the filesystem unless overridden for testing
+    const allPostFiles =
+      this.postFiles ??
+      import.meta.glob(`/static/posts/*/index.md`, {
+        query: "?raw",
+        import: "default",
+      });
 
     this.posts = await Promise.all(
       Object.entries(allPostFiles).map(async ([filepath, resolver]) => {

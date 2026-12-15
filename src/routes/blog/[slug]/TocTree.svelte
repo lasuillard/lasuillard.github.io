@@ -69,6 +69,7 @@
         ? 'mt-2 text-base font-semibold'
         : ''}"
       href={link}
+      aria-current={isActive ? "location" : undefined}
     >
       {heading}
     </a>

@@ -6,15 +6,16 @@
   import Footer from "#components/layout/Footer.svelte";
   import Header from "#components/layout/Header.svelte";
   import { titleWithSuffix } from "#lib/meta.js";
-  import { currentTheme, Theme } from "#lib/theme.js";
+  import { themeStore } from "#lib/stores/index.js";
+  import { Theme } from "#lib/theme.js";
   import { fade } from "svelte/transition";
-  import "../app.css";
+  import "#src/app.css";
 
   let { data, children } = $props();
 
   let title = $derived(titleWithSuffix(page.data?.meta?.title));
   let highlightStyle = $derived(
-    $currentTheme === Theme.Dark ? atomOneDark : atomOneLight,
+    themeStore.current === Theme.Dark ? atomOneDark : atomOneLight,
   );
 </script>
 

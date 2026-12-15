@@ -1,8 +1,8 @@
 <script lang="ts">
-  import FolderIcon from "#components/icon/Folder.svelte";
+  import { formatDate, m } from "#lib/i18n/index.js";
   import type { Post } from "#lib/post.js";
   import { route } from "#lib/urls.js";
-  import { format } from "date-fns";
+  import Folder from "svelte-heros-v2/Folder.svelte";
 
   interface Props {
     seriesName: string;
@@ -38,7 +38,7 @@
         <div
           class="bg-primary/10 text-primary flex h-8 w-8 shrink-0 items-center justify-center rounded-md"
         >
-          <FolderIcon class="h-5 w-5 stroke-2" stroke-width="2" />
+          <Folder class="h-5 w-5" strokeWidth="2" />
         </div>
         <h3
           class="text-base-content text-base leading-none font-bold"
@@ -51,7 +51,7 @@
         class="badge badge-neutral badge-sm self-start font-mono font-medium whitespace-nowrap sm:self-auto"
         data-testid="series-count"
       >
-        {sortedPosts.length}개의 글
+        {m.series.postCount(sortedPosts.length)}
       </span>
     </div>
   </summary>
@@ -78,14 +78,14 @@
                   : 'bg-base-100 border-base-300 text-base-content border'}"
                 data-testid="series-item-date"
               >
-                {format(new Date(post.metadata.publicationDate), "yyyy-MM-dd")}
+                {formatDate(new Date(post.metadata.publicationDate), "iso")}
               </time>
               {#if post.metadata.id === currentPostId}
                 <span
                   class="badge badge-outline badge-sm text-primary font-bold"
                   data-testid="series-current-badge"
                 >
-                  현재
+                  {m.series.currentBadge}
                 </span>
               {/if}
             </div>

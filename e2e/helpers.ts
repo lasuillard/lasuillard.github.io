@@ -236,3 +236,223 @@ export async function expectToHaveScreenshot(
     });
   });
 }
+
+/**
+ * Builds deterministic HTML markup for the stubbed Utterances comments iframe.
+ * @param theme Utterances theme name (`"github-light"` or `"github-dark"`).
+ * @returns Self-contained HTML document containing `<main class="timeline">`.
+ */
+function buildUtterancesFrameHtml(
+  theme: "github-light" | "github-dark",
+): string {
+  const isDark = theme === "github-dark";
+  const palette = isDark
+    ? {
+        surface: "#161b22",
+        border: "#30363d",
+        text: "#c9d1d9",
+        muted: "#8b949e",
+      }
+    : {
+        surface: "#f6f8fa",
+        border: "#d0d7de",
+        text: "#24292f",
+        muted: "#57606a",
+      };
+
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        padding: 0;
+        background: transparent;
+        color: ${palette.text};
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+      main.timeline {
+        padding: 24px 16px;
+        background: ${palette.surface};
+        border: 2px dashed ${palette.border};
+        border-radius: 8px;
+        text-align: center;
+      }
+      .stub-title {
+        margin: 0 0 4px;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+      .stub-meta {
+        margin: 0;
+        font-size: 12px;
+        color: ${palette.muted};
+      }
+    </style>
+  </head>
+  <body>
+    <main class="timeline" data-theme="${theme}">
+      <p class="stub-title">[STUB] Utterances Comments</p>
+      <p class="stub-meta">Stubbed for E2E testing (theme: ${theme})</p>
+    </main>
+    <script>
+      const notifyHeight = () => {
+        const height = Math.ceil(document.body.offsetHeight);
+        if (height > 0) {
+          window.parent.postMessage({ type: "resize", height }, "*");
+        }
+      };
+      notifyHeight();
+      window.addEventListener("load", notifyHeight);
+      window.addEventListener("resize", notifyHeight);
+    </script>
+  </body>
+</html>`;
+}
+
+const UTTERANCES_CLIENT_STUB_JS = `(() => {
+  const script =
+    document.currentScript ||
+    document.querySelector('script[src*="utteranc.es/client.js"]');
+  if (!script || !script.parentElement) return;
+
+  const theme = script.getAttribute("theme") || "github-light";
+  const container = document.createElement("div");
+  container.className = "utterances";
+  container.style.position = "relative";
+  container.style.boxSizing = "border-box";
+  container.style.width = "100%";
+  container.style.maxWidth = "760px";
+  container.style.height = "96px";
+  container.style.marginLeft = "auto";
+  container.style.marginRight = "auto";
+
+  const iframe = document.createElement("iframe");
+  iframe.className = "utterances-frame";
+  iframe.title = "Comments";
+  iframe.scrolling = "no";
+  iframe.src =
+    "https://utteranc.es/utterances.html?theme=" + encodeURIComponent(theme);
+  iframe.style.position = "absolute";
+  iframe.style.left = "0";
+  iframe.style.right = "0";
+  iframe.style.width = "1px";
+  iframe.style.minWidth = "100%";
+  iframe.style.maxWidth = "100%";
+  iframe.style.height = "100%";
+  iframe.style.border = "0";
+
+  const onMessage = (event) => {
+    if (!container.isConnected) {
+      window.removeEventListener("message", onMessage);
+      return;
+    }
+    if (
+      event.origin === "https://utteranc.es" &&
+      event.source === iframe.contentWindow &&
+      event.data &&
+      event.data.type === "resize" &&
+      typeof event.data.height === "number"
+    ) {
+      container.style.height = event.data.height + "px";
+    }
+  };
+  window.addEventListener("message", onMessage);
+
+  container.appendChild(iframe);
+  script.replaceWith(container);
+})();`;
+
+/**
+ * Intercepts all requests to `utteranc.es` and serves a deterministic local stub
+ * (`client.js` + themed `utterances.html` iframe) so blog post tests run offline
+ * without external network flakiness.
+ * @param page - Playwright Page instance.
+ */
+export async function stubUtterances(page: Page): Promise<void> {
+  await page.route("**/utteranc.es/**", async (route) => {
+    const url = new URL(route.request().url());
+
+    if (url.pathname.endsWith("/client.js")) {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/javascript; charset=utf-8",
+        headers: { "access-control-allow-origin": "*" },
+        body: UTTERANCES_CLIENT_STUB_JS,
+      });
+      return;
+    }
+
+    if (url.pathname.endsWith("/utterances.html")) {
+      const theme =
+        url.searchParams.get("theme") === "github-dark"
+          ? "github-dark"
+          : "github-light";
+      await route.fulfill({
+        status: 200,
+        contentType: "text/html; charset=utf-8",
+        headers: { "access-control-allow-origin": "*" },
+        body: buildUtterancesFrameHtml(theme),
+      });
+      return;
+    }
+
+    await route.abort();
+  });
+}
+
+interface CachedRouteResponse {
+  status: number;
+  contentType?: string;
+  body: Buffer;
+}
+
+const fontAssetCache = new Map<string, CachedRouteResponse>();
+
+/**
+ * Caches external webfont assets from `hangeul.pstatic.net` in memory per Playwright
+ * worker so isolated browser contexts reuse the real font without repeating
+ * multi-megabyte CDN downloads or hitting transient timeouts.
+ * @param page - Playwright Page instance.
+ */
+export async function cacheExternalFonts(page: Page): Promise<void> {
+  await page.route("**/hangeul.pstatic.net/**", async (route) => {
+    const url = route.request().url();
+    const cached = fontAssetCache.get(url);
+    if (cached) {
+      await route.fulfill({
+        status: cached.status,
+        contentType: cached.contentType,
+        headers: { "access-control-allow-origin": "*" },
+        body: cached.body,
+      });
+      return;
+    }
+
+    try {
+      const response = await route.fetch({ timeout: 10_000 });
+      const body = await response.body();
+      const contentType = response.headers()["content-type"];
+      if (response.ok()) {
+        fontAssetCache.set(url, {
+          status: response.status(),
+          contentType,
+          body,
+        });
+      }
+      await route.fulfill({
+        status: response.status(),
+        contentType,
+        headers: { "access-control-allow-origin": "*" },
+        body,
+      });
+    } catch {
+      await route.abort();
+    }
+  });
+}

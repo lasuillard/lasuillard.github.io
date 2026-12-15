@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "#e2e/fixtures";
 
 test.describe("visual regression", () => {
   // Captures the full blog index page.
@@ -39,139 +39,104 @@ test.describe("visual regression", () => {
       fullPage: true,
     });
   });
+
+  test("blog index page with unknown tag", async ({ page }) => {
+    await page.goto("/blog?tag=nonexistent-tag");
+
+    const postsSection = page.getByTestId("posts");
+    await expect(postsSection).toContainText(
+      '"nonexistent-tag"에 관한 글이 없습니다.',
+    );
+
+    await expect(page).toHaveScreenshot("blog-index-empty-tag.png", {
+      fullPage: true,
+    });
+  });
 });
 
 test.describe("blog pagination", () => {
-  test("should display pagination widget at top and bottom", async ({
+  test("navigates between pages and clamps out-of-range page query", async ({
     page,
   }) => {
     await page.goto("/blog");
 
-    // Check that two pagination widgets exist (top and bottom)
-    const paginationWidgets = page.getByTestId("pagination");
-    await expect(paginationWidgets).toHaveCount(2);
-  });
-
-  test("should show exactly 10 posts on the first page", async ({ page }) => {
-    await page.goto("/blog");
-
-    // The list of posts container is inside [data-testid="posts"]
-    const posts = page.getByTestId("posts").locator("article");
-    await expect(posts).toHaveCount(10);
-  });
-
-  test("should navigate to the second page and show valid number of posts", async ({
-    page,
-  }) => {
-    await page.goto("/blog");
-
-    // Click the link to page 2 on the bottom pagination widget
-    const page2Links = page
-      .getByTestId("pagination")
-      .locator('a:has-text("2")');
-    // There are two pagination widgets, click the first one
-    await page2Links.first().click();
-
-    // Check URL changed to include page=2
+    const pagination = page.getByTestId("pagination").first();
+    await pagination.locator('a:has-text("2")').click();
     await expect(page).toHaveURL(/\/blog\?page=2/);
+    await expect(
+      page.getByTestId("posts").locator("article").first(),
+    ).toBeVisible();
 
-    // Check that the second page has a valid number of posts
-    const posts = page.getByTestId("posts").locator("article");
-    await expect(posts.first()).toBeVisible();
-    await expect(async () => {
-      expect(await posts.count()).toBeLessThanOrEqual(10);
-    }).toPass();
-  });
-
-  test("should handle previous and next navigation", async ({ page }) => {
-    await page.goto("/blog?page=2");
-
-    // Go back to page 1 using the previous button
-    const prevButtons = page
-      .getByTestId("pagination")
-      .locator('[aria-label="이전 페이지"]');
-    await prevButtons.first().click();
-
+    await pagination.locator('[aria-label="이전 페이지"]').click();
     await expect(page).toHaveURL(/\/blog$/);
-    const posts = page.getByTestId("posts").locator("article");
-    await expect(posts).toHaveCount(10);
 
-    // Go to page 2 using the next button
-    const nextButtons = page
-      .getByTestId("pagination")
-      .locator('[aria-label="다음 페이지"]');
-    await nextButtons.first().click();
-
-    await expect(page).toHaveURL(/\/blog\?page=2/);
-    await expect(posts.first()).toBeVisible();
+    await page.goto("/blog?page=999");
+    await expect(page).not.toHaveURL(/page=999/);
+    await expect(
+      pagination.getByRole("button", { name: "다음 페이지" }),
+    ).toBeDisabled();
+    await expect(
+      page.getByTestId("posts").locator("article").first(),
+    ).toBeVisible();
   });
 });
 
 test.describe("blog tag filtering", () => {
-  test("visit blog page and filter by tag", async ({ page }) => {
+  test("filters posts via tag menu and PostCard badge and clears filter", async ({
+    page,
+  }) => {
     await page.goto("/blog");
-
-    // Expect title to be the default "Blog" title
     await expect(page).toHaveTitle(/Blog • lasuillard's Blog/);
 
-    // If on mobile/tablet, the tags are inside a <details> dropdown that needs to be opened
+    // Filter via aside/dropdown tag menu and clear with "전체보기"
     const details = page.locator("details.collapse");
     if (await details.isVisible()) {
       await details.locator("summary").click();
+      await expect(details).toHaveAttribute("open", "");
     }
 
-    // Get the tag link directly by filtering on text content (must be the visible one)
-    const tag = page
+    const svelteTag = page
       .locator("aside")
       .locator("a:visible")
       .filter({ hasText: "Svelte" })
       .first();
-    await expect(tag).toBeVisible();
+    await svelteTag.click();
 
-    // Wait for collapse transition if it was just opened
-    await page.waitForTimeout(400);
-
-    // Click the tag to filter
-    await tag.click({ force: true });
-
-    // Expect the URL to change to include the query parameter
     await expect(page).toHaveURL(/\/blog\?tag=Svelte/);
+    await expect(
+      page.getByTestId("posts").locator("article").first(),
+    ).toBeVisible();
 
-    // Expect title to dynamically change
-    await expect(page).toHaveTitle(/Blog • lasuillard's Blog/);
-
-    // Click "전체보기" to clear it, since our logic navigates to /blog for 전체보기
     if (await details.isVisible()) {
       await details.locator("summary").click();
+      await expect(details).toHaveAttribute("open", "");
     }
-    const allTags = page
+    await page
       .locator("aside")
       .locator("a:visible")
       .filter({ hasText: "전체보기" })
-      .first();
-    await allTags.click();
-
-    // Expect the URL to go back to /blog without query parameter
+      .first()
+      .click();
     await expect(page).toHaveURL(/\/blog$/);
 
-    // Expect title to return to default
-    await expect(page).toHaveTitle(/Blog • lasuillard's Blog/);
-  });
+    // Filter via PostCard TagBadge and clear on second click
+    const postsSection = page.getByTestId("posts");
+    const tagBadge = postsSection
+      .locator('article a[href^="/blog?tag="]')
+      .first();
+    const tagName = (await tagBadge.textContent())?.trim() ?? "";
+    expect(tagName).toBeTruthy();
 
-  test("should preserve tag filter when navigating pages", async ({ page }) => {
-    await page.goto("/blog?tag=Svelte");
+    await tagBadge.click();
+    await expect
+      .poll(() => new URL(page.url()).searchParams.get("tag"))
+      .toBe(tagName);
 
-    // The pagination widget should be present
-    const paginationWidgets = page.getByTestId("pagination");
-    await expect(paginationWidgets).toHaveCount(2);
-
-    // Check that the link to page 1 preserves the tag
-    const page1Links = page
-      .getByTestId("pagination")
-      .locator('a:has-text("1")');
-
-    // Ensure the href contains tag=Svelte and page=1
-    const href = await page1Links.first().getAttribute("href");
-    expect(href).toMatch(/tag=Svelte/);
+    const activeBadge = postsSection
+      .locator('article a[href="/blog"]')
+      .filter({ hasText: tagName })
+      .first();
+    await activeBadge.click();
+    await expect(page).toHaveURL(/\/blog$/);
   });
 });

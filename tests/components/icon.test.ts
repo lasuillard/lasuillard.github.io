@@ -10,19 +10,24 @@ const iconModules = import.meta.glob<{ default: Component }>(
   },
 );
 
-const iconEntries = Object.entries(iconModules).map(([path, mod]) => ({
-  name: path.split("/").pop()!.replace(".svelte", ""),
-  Component: mod.default,
-}));
+const iconEntries = Object.entries(iconModules)
+  .map(([path, mod]) => ({
+    name: path.split("/").pop()!.replace(".svelte", ""),
+    Component: mod.default,
+  }))
+  .sort((a, b) => a.name.localeCompare(b.name));
 
-describe("icon components", () => {
-  it("discovers at least one icon component", () => {
-    expect(iconEntries.length).toBeGreaterThan(0);
+describe("custom brand icon components", () => {
+  it("contains only the three retained custom brand icons", () => {
+    expect(iconEntries.map((entry) => entry.name)).toEqual([
+      "GitHub",
+      "Gmail",
+      "LinkedIn",
+    ]);
   });
 
-  it.each(iconEntries)("render icon $name", ({ Component }) => {
+  it.each(iconEntries)("renders SVG for custom icon $name", ({ Component }) => {
     const { container } = render(Component);
-    expect(container).toBeTruthy();
     expect(container.querySelector("svg")).toBeTruthy();
   });
 });

@@ -1,4 +1,9 @@
 <script lang="ts">
+  import {
+    calculateFootnotePosition,
+    FOOTNOTE_POPOVER_DEFAULTS,
+  } from "./footnote-preview.js";
+
   interface Props {
     refs: HTMLAnchorElement[];
   }
@@ -6,16 +11,12 @@
   let { refs }: Props = $props();
 
   const HIDE_DELAY_MS = 150;
-  const POPOVER_MAX_WIDTH = 384;
-  const POPOVER_MAX_HEIGHT = 192;
-  const POPOVER_OFFSET = 8;
-  const VIEWPORT_PADDING = 16;
 
   let visible = $state(false);
   let footnoteHtml = $state("");
   let top = $state(0);
   let left = $state(0);
-  let maxHeight = $state(POPOVER_MAX_HEIGHT);
+  let maxHeight = $state<number>(FOOTNOTE_POPOVER_DEFAULTS.maxHeight);
   let placeAbove = $state(true);
 
   let hideTimeout: ReturnType<typeof setTimeout> | undefined;
@@ -62,25 +63,15 @@
     if (!content) return;
 
     const rect = ref.getBoundingClientRect();
-    const viewportWidth = window.innerWidth || 1_024;
-    const viewportHeight = window.innerHeight || 768;
+    const position = calculateFootnotePosition(rect, {
+      width: window.innerWidth || 1_024,
+      height: window.innerHeight || 768,
+    });
 
-    const spaceAbove = rect.top - VIEWPORT_PADDING - POPOVER_OFFSET;
-    const spaceBelow =
-      viewportHeight - rect.bottom - VIEWPORT_PADDING - POPOVER_OFFSET;
-
-    placeAbove = spaceAbove >= POPOVER_MAX_HEIGHT || spaceAbove >= spaceBelow;
-    top = placeAbove ? rect.top - POPOVER_OFFSET : rect.bottom + POPOVER_OFFSET;
-    maxHeight = Math.max(
-      0,
-      Math.min(POPOVER_MAX_HEIGHT, placeAbove ? spaceAbove : spaceBelow),
-    );
-
-    const maxLeft = Math.max(
-      VIEWPORT_PADDING,
-      viewportWidth - POPOVER_MAX_WIDTH - VIEWPORT_PADDING,
-    );
-    left = Math.min(Math.max(VIEWPORT_PADDING, rect.left), maxLeft);
+    placeAbove = position.placeAbove;
+    top = position.top;
+    left = position.left;
+    maxHeight = position.maxHeight;
 
     footnoteHtml = content;
     visible = true;
@@ -117,10 +108,20 @@
       window.removeEventListener("scroll", onScroll);
     };
   });
+
+  function portal(node: HTMLElement) {
+    document.body.appendChild(node);
+    return {
+      destroy() {
+        node.remove();
+      },
+    };
+  }
 </script>
 
 {#if visible && footnoteHtml}
   <div
+    use:portal
     data-testid="footnote-preview"
     role="tooltip"
     class={[

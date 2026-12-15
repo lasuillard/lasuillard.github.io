@@ -1,10 +1,9 @@
 <script lang="ts">
   import TagBadge from "./TagBadge.svelte";
-  import CalendarDaysIcon from "#components/icon/CalendarDays.svelte";
+  import { formatPublishedDate } from "#lib/i18n/index.js";
   import type { Metadata } from "#lib/post.js";
   import { route } from "#lib/urls.js";
-  import { formatRelativeDate } from "#lib/utils.js";
-  import { format } from "date-fns";
+  import CalendarDays from "svelte-heros-v2/CalendarDays.svelte";
 
   interface Props {
     metadata: Metadata;
@@ -38,12 +37,9 @@
     <div
       class="text-base-content/60 mb-2.5 flex items-center gap-1.5 text-xs sm:text-sm"
     >
-      <CalendarDaysIcon class="h-4 w-4" />
+      <CalendarDays class="h-4 w-4" />
       <time datetime={metadata.publicationDate.toISOString()}>
-        {formatRelativeDate(metadata.publicationDate, today)} ({format(
-          metadata.publicationDate,
-          "yyyy년 M월 d일",
-        )})
+        {formatPublishedDate(metadata.publicationDate, today)}
       </time>
     </div>
     <h2

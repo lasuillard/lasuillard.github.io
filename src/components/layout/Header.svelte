@@ -1,15 +1,16 @@
 <script lang="ts">
   import { page } from "$app/state";
   import { browser } from "$app/env";
-  import MenuIcon from "#components/icon/Menu.svelte";
-  import QRCodeIcon from "#components/icon/QRCode.svelte";
   import QRCode from "#components/layout/QRCode.svelte";
+  import { m } from "#lib/i18n/index.js";
+  import Bars3 from "svelte-heros-v2/Bars3.svelte";
+  import QrCode from "svelte-heros-v2/QrCode.svelte";
   import ThemeSelect from "./ThemeSelect.svelte";
   import Search from "./Search.svelte";
 
   const links = [
-    { name: "About Me", href: "/" },
-    { name: "Blog", href: "/blog" },
+    { name: m.nav.aboutMe, href: "/" },
+    { name: m.nav.blog, href: "/blog" },
   ];
 
   interface Props {
@@ -30,10 +31,10 @@
 
   function handleClickOutside(event: MouseEvent) {
     if (
-      qrDropdownDetails?.open &&
+      isOpen &&
+      qrDropdownDetails &&
       !qrDropdownDetails.contains(event.target as Node)
     ) {
-      qrDropdownDetails.removeAttribute("open");
       isOpen = false;
     }
   }
@@ -65,11 +66,11 @@
               type="button"
               class="btn btn-ghost btn-square"
               data-testid="drawer-toggle"
-              aria-label="메뉴"
+              aria-label={m.header.menuLabel}
               aria-expanded={drawerOpen}
               onclick={() => (drawerOpen = !drawerOpen)}
             >
-              <MenuIcon class="h-6 w-6" />
+              <Bars3 class="h-6 w-6" />
             </button>
           </div>
 
@@ -81,6 +82,9 @@
                   <a
                     class="text-base font-semibold transition-colors"
                     class:active={currentPath === link.href}
+                    aria-current={currentPath === link.href
+                      ? "page"
+                      : undefined}
                     href={link.href}
                   >
                     {link.name}
@@ -96,14 +100,15 @@
           <Search />
           <details
             bind:this={qrDropdownDetails}
+            bind:open={isOpen}
             class="dropdown dropdown-end hidden sm:inline-block"
             data-testid="qr-dropdown"
-            ontoggle={() => {
-              isOpen = qrDropdownDetails?.open ?? false;
-            }}
           >
-            <summary class="btn btn-ghost btn-circle" aria-label="QR Code">
-              <QRCodeIcon class="h-5 w-5" />
+            <summary
+              class="btn btn-ghost btn-circle"
+              aria-label={m.header.qrCodeLabel}
+            >
+              <QrCode class="h-5 w-5" />
             </summary>
             <div
               class={"dropdown-content rounded-box z-50 mt-2 flex flex-col items-center gap-2 transition-all duration-300 select-none " +
@@ -123,7 +128,10 @@
 
   <!-- Drawer content -->
   <div class="drawer-side z-50 md:hidden">
-    <label for="header-drawer" class="drawer-overlay" aria-label="메뉴 닫기"
+    <label
+      for="header-drawer"
+      class="drawer-overlay"
+      aria-label={m.header.closeMenuLabel}
     ></label>
     <div class="pointer-events-none flex min-h-screen w-full">
       <div class="pointer-events-auto m-auto flex flex-col items-center gap-8">
@@ -133,6 +141,7 @@
               <a
                 class="mx-auto w-fit"
                 class:active={currentPath === link.href}
+                aria-current={currentPath === link.href ? "page" : undefined}
                 href={link.href}
                 onclick={() => (drawerOpen = false)}
               >

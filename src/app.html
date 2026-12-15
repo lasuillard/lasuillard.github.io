@@ -1,9 +1,27 @@
 <!doctype html>
-<html lang="en">
+<html lang="ko">
   <head>
     <meta charset="utf-8" />
     <link rel="icon" href="%sveltekit.assets%/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      try {
+        const raw = localStorage.getItem("theme");
+        if (raw) {
+          let theme = raw;
+          try {
+            theme = JSON.parse(raw);
+          } catch {
+            // Fall back to plain string value
+          }
+          if (theme === "black" || theme === "corporate") {
+            document.documentElement.setAttribute("data-theme", theme);
+          }
+        }
+      } catch {
+        // Ignore storage errors (e.g. private browsing)
+      }
+    </script>
     %sveltekit.head%
   </head>
   <body data-sveltekit-preload-data="hover">
