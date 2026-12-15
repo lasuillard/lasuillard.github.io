@@ -36,8 +36,3 @@ export class ThemeStore {
     this.#current = Theme.Light;
   }
 }
-
-/**
- * Application-wide ephemeral reactive theme store.
- */
-export const themeStore = new ThemeStore();

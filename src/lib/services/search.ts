@@ -4,15 +4,15 @@ import {
   type SearchablePost,
   type SearchDocument,
 } from "#lib/search.js";
-import { searchStore, type SearchStore } from "#lib/stores/search.svelte.js";
+import type { SearchStore } from "#lib/stores/search.svelte.js";
 import MiniSearch, { type AsPlainObject } from "minisearch";
 
 export const DEFAULT_SEARCH_INDEX_URL = "/api/search-index";
 
 export interface SearchServiceDeps {
   store: SearchStore;
-  fetch: typeof globalThis.fetch;
-  indexUrl: string;
+  fetch?: typeof globalThis.fetch;
+  indexUrl?: string;
 }
 
 /**
@@ -27,11 +27,11 @@ export class SearchService {
   #generation = 0;
 
   /**
-   * Create a search service.
-   * @param deps Optional dependency overrides for testing.
+   * Create a search service with injected dependencies.
+   * @param deps Store and optional fetch/URL overrides.
    */
-  constructor(deps: Partial<SearchServiceDeps> = {}) {
-    this.#store = deps.store ?? searchStore;
+  constructor(deps: SearchServiceDeps) {
+    this.#store = deps.store;
     this.#fetchFn = deps.fetch;
     this.#indexUrl = deps.indexUrl ?? DEFAULT_SEARCH_INDEX_URL;
   }
@@ -133,8 +133,3 @@ export class SearchService {
     this.#store.reset();
   }
 }
-
-/**
- * Default application-wide search service singleton.
- */
-export const searchService = new SearchService();

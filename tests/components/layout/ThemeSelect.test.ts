@@ -1,14 +1,14 @@
 // @vitest-environment happy-dom
 import ThemeSelect from "#components/layout/ThemeSelect.svelte";
-import { themeService } from "#lib/services/theme.js";
-import { themeStore } from "#lib/stores/theme.svelte.js";
+import { themeService } from "#lib/services/index.js";
+import { themeStore } from "#lib/stores/index.js";
 import { Theme } from "#lib/theme.js";
 import { render } from "@testing-library/svelte";
 import { tick } from "svelte";
 import { beforeEach, describe, expect, vi } from "vitest";
 import { it } from "#tests/_helpers/vitest.js";
 
-vi.mock("#lib/services/theme.js", () => ({
+vi.mock("#lib/services/index.js", () => ({
   themeService: {
     toggleTheme: vi.fn(),
   },

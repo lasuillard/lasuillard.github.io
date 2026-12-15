@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { themeStore } from "#lib/stores/theme.svelte.js";
+  import { themeStore } from "#lib/stores/index.js";
   import { Theme } from "#lib/theme.js";
 
   let theme = $derived(

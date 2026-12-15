@@ -7,7 +7,7 @@
     getSuggestions,
     performSearch,
   } from "#lib/search.js";
-  import { searchStore } from "#lib/stores/search.svelte.js";
+  import { searchStore } from "#lib/stores/index.js";
   import { route } from "#lib/urls.js";
   import { quoteJoin } from "#lib/utils.js";
   import type { SearchResult, Suggestion } from "minisearch";

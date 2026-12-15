@@ -1,12 +1,6 @@
-import { BrowserStorage, type StorageAdapter } from "#lib/client/storage.js";
-import {
-  applyThemeToDocument,
-  getPreferredColorScheme,
-  parseStoredTheme,
-  THEME_STORAGE_KEY,
-  watchThemeStorage,
-} from "#lib/client/theme.js";
-import { themeStore, type ThemeStore } from "#lib/stores/theme.svelte.js";
+import type { StorageAdapter } from "#lib/client/storage.js";
+import { parseStoredTheme, THEME_STORAGE_KEY } from "#lib/client/theme.js";
+import type { ThemeStore } from "#lib/stores/theme.svelte.js";
 import { isTheme, Theme } from "#lib/theme.js";
 
 export interface ThemeServiceDeps {
@@ -30,16 +24,15 @@ export class ThemeService {
   #unsubscribeStorage: (() => void) | undefined;
 
   /**
-   * Create a theme service.
-   * @param deps Optional dependency overrides for testing.
+   * Create a theme service with injected dependencies.
+   * @param deps Required store and browser adapter dependencies.
    */
-  constructor(deps: Partial<ThemeServiceDeps> = {}) {
-    this.#store = deps.store ?? themeStore;
-    this.#storage = deps.storage ?? new BrowserStorage();
-    this.#getPreferred =
-      deps.getPreferredColorScheme ?? getPreferredColorScheme;
-    this.#applyToDocument = deps.applyThemeToDocument ?? applyThemeToDocument;
-    this.#watchStorage = deps.watchThemeStorage ?? watchThemeStorage;
+  constructor(deps: ThemeServiceDeps) {
+    this.#store = deps.store;
+    this.#storage = deps.storage;
+    this.#getPreferred = deps.getPreferredColorScheme;
+    this.#applyToDocument = deps.applyThemeToDocument;
+    this.#watchStorage = deps.watchThemeStorage;
   }
 
   /**
@@ -105,8 +98,3 @@ export class ThemeService {
     return nextTheme;
   }
 }
-
-/**
- * Default application-wide theme service singleton.
- */
-export const themeService = new ThemeService();

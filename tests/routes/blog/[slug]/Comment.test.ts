@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // @vitest-environment-options { "settings": { "handleDisabledFileLoadingAsSuccess": true } }
-import { themeStore } from "#lib/stores/theme.svelte.js";
+import { themeStore } from "#lib/stores/index.js";
 import { Theme } from "#lib/theme.js";
 import Comment from "#routes/blog/[slug]/Comment.svelte";
 import { render } from "@testing-library/svelte";

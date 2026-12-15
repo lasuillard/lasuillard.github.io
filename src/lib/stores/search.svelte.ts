@@ -66,8 +66,3 @@ export class SearchStore {
     this.#error = undefined;
   }
 }
-
-/**
- * Application-wide ephemeral reactive search store.
- */
-export const searchStore = new SearchStore();

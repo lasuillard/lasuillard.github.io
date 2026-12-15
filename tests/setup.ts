@@ -1,5 +1,5 @@
-import { searchService } from "#lib/services/search.js";
-import { themeStore } from "#lib/stores/theme.svelte.js";
+import { searchService } from "#lib/services/index.js";
+import { themeStore } from "#lib/stores/index.js";
 import { cleanup } from "@testing-library/svelte";
 import { afterEach, beforeEach, vi } from "vitest";
 

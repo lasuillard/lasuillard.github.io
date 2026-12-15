@@ -2,8 +2,7 @@ import type { HandleClientError } from "@sveltejs/kit/hooks";
 import { ko } from "date-fns/locale";
 import { setDefaultOptions } from "date-fns";
 import { describe, expect, it, vi } from "vitest";
-import { searchService } from "#lib/services/search.js";
-import { themeService } from "#lib/services/theme.js";
+import { searchService, themeService } from "#lib/services/index.js";
 
 vi.mock("$app/env/public", () => ({
   PUBLIC_ENVIRONMENT: "test",
@@ -25,13 +24,10 @@ vi.mock("date-fns", async (importOriginal) => {
   };
 });
 
-vi.mock("#lib/services/theme.js", () => ({
+vi.mock("#lib/services/index.js", () => ({
   themeService: {
     init: vi.fn(),
   },
-}));
-
-vi.mock("#lib/services/search.js", () => ({
   searchService: {
     init: vi.fn().mockResolvedValue(undefined),
     reset: vi.fn(),

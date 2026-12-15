@@ -1,7 +1,7 @@
 <script lang="ts">
   import { renderMermaid } from "#lib/client/mermaid.js";
   import { m } from "#lib/i18n/index.js";
-  import { themeStore } from "#lib/stores/theme.svelte.js";
+  import { themeStore } from "#lib/stores/index.js";
   import ArrowPath from "svelte-heros-v2/ArrowPath.svelte";
   import ArrowsPointingOut from "svelte-heros-v2/ArrowsPointingOut.svelte";
   import ChevronDown from "svelte-heros-v2/ChevronDown.svelte";

@@ -1,6 +1,5 @@
 import { getLocaleConfig } from "#lib/i18n/index.js";
-import { searchService } from "#lib/services/search.js";
-import { themeService } from "#lib/services/theme.js";
+import { searchService, themeService } from "#lib/services/index.js";
 import { PUBLIC_ENVIRONMENT, PUBLIC_SENTRY_DSN } from "$app/env/public";
 import * as Sentry from "@sentry/sveltekit";
 import type { ClientInit } from "@sveltejs/kit/hooks";

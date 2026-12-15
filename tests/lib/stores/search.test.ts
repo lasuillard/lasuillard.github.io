@@ -1,5 +1,6 @@
 import { SEARCH_INDEX_OPTIONS, type SearchDocument } from "#lib/search.js";
-import { SearchStore, searchStore } from "#lib/stores/search.svelte.js";
+import { searchStore } from "#lib/stores/index.js";
+import { SearchStore } from "#lib/stores/search.svelte.js";
 import MiniSearch from "minisearch";
 import { describe, expect, it } from "vitest";
 

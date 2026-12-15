@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import MermaidViewer from "#components/content/MermaidViewer.svelte";
-import { themeStore } from "#lib/stores/theme.svelte.js";
+import { themeStore } from "#lib/stores/index.js";
 import { Theme } from "#lib/theme.js";
 import { fireEvent, render, waitFor } from "@testing-library/svelte";
 import mermaid from "mermaid";

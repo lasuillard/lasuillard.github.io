@@ -1,4 +1,5 @@
-import { ThemeStore, themeStore } from "#lib/stores/theme.svelte.js";
+import { themeStore } from "#lib/stores/index.js";
+import { ThemeStore } from "#lib/stores/theme.svelte.js";
 import { Theme } from "#lib/theme.js";
 import { describe, expect, it } from "vitest";
 

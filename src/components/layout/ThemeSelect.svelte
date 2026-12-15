@@ -1,7 +1,7 @@
 <script lang="ts">
   import { m } from "#lib/i18n/index.js";
-  import { themeService } from "#lib/services/theme.js";
-  import { themeStore } from "#lib/stores/theme.svelte.js";
+  import { themeService } from "#lib/services/index.js";
+  import { themeStore } from "#lib/stores/index.js";
   import { Theme } from "#lib/theme.js";
   import Moon from "svelte-heros-v2/Moon.svelte";
   import Sun from "svelte-heros-v2/Sun.svelte";

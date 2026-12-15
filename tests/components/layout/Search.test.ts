@@ -2,7 +2,7 @@
 import { goto } from "$app/navigation";
 import Search from "#components/layout/Search.svelte";
 import { PostSchema, type Post } from "#lib/post.js";
-import { searchService } from "#lib/services/search.js";
+import { searchService } from "#lib/services/index.js";
 import { fireEvent, render } from "@testing-library/svelte";
 import { tick } from "svelte";
 import { beforeEach, describe, expect, it, vi } from "vitest";
