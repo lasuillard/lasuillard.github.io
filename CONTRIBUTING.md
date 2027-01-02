@@ -59,6 +59,10 @@ Run `nix develop` to start the development environment, then run `just install` 
 
 If you prefer a Dev Container, configuration is provided ([devcontainer.json](./.devcontainer/devcontainer.json)) with Nix included.
 
+## Changing the interface
+
+Read [DESIGN.md](./DESIGN.md) for the colors, components, and shared states to reuse, and for when a change needs a mockup first.
+
 ## Verifying changes
 
 Before you push your code, verify that it follows the project's coding standards. Run `just ci` to run all checks (`fmt:check`, `lint`, `check`, `test`, `build`, `e2e`), or rely on the `pre-commit` hooks.
