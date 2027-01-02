@@ -167,6 +167,27 @@ describe("routes/blog/+page.svelte", () => {
     expect(page2Link?.getAttribute("href")).toBe("/blog?tag=svelte&page=2");
   });
 
+  it("marks only the selected tag, or all posts without one, as current", () => {
+    for (const [query, label] of [
+      ["?tag=svelte", "Svelte"],
+      ["", m.blog.allPosts],
+    ]) {
+      mockPageUrl = new SvelteURL(`http://localhost/blog${query}`);
+      const { getByTestId, unmount } = render(BlogPage, {
+        data: {
+          current: "/blog",
+          meta: { title: "Blog", description: "Blog description" },
+          allPosts: allMockPosts,
+        },
+      });
+
+      const current = getByTestId("tags").querySelectorAll("a[aria-current]");
+      expect(current).toHaveLength(1);
+      expect(current[0].textContent).toContain(label);
+      unmount();
+    }
+  });
+
   it("displays localized empty messages for unknown tag and empty blog", () => {
     mockPageUrl = new SvelteURL("http://localhost/blog?tag=nonexistent-tag");
 

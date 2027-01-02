@@ -33,9 +33,10 @@ Use theme colors, which switch with the theme. A fixed color such as `text-gray-
 | Dates                                                                        | `text-base-content/60`                               |
 | Selected tag and current page number                                         | `bg-primary` or `btn-primary`                        |
 | Current menu item                                                            | The theme's neutral color, applied by `aria-current` |
+| Selected or current word outside a menu                                      | `text-emphasis`                                      |
 | Match in the search results                                                  | `search-highlight`                                   |
 
-`text-primary` marks a selected or current word in the light theme. It is too dark to read in the dark theme, as listed under [Known differences](#known-differences), so do not add new uses of it.
+`text-emphasis` is defined in [app.css](./src/app.css). It uses the primary color in the light theme and the primary content color in the dark one, whose primary is too dark for text. Use it instead of `text-primary`.
 
 ## Layout
 
@@ -82,8 +83,7 @@ Reuse what exists before adding a component.
 
 These are not rules. Leave them alone unless the task is about them, and do not add another variant.
 
-- In the dark theme `text-primary` has a contrast of about 1.9:1 with the page. It colors the selected tag in the narrow post list, the current section in the table of contents, a `PostCard` title under the pointer, search suggestions, and the icon and "현재" and "최신" labels in the article boxes. In the light theme it is about 4.1:1.
-- The tag list marks the selected tag with an `active` class, which the current daisyUI does not style. The header looks right because it also sets `aria-current`.
+- In the light theme `text-emphasis` has a contrast of about 4.1:1 with the page, a little under the 4.5:1 advised for text of this size.
 - Cards, the article preview, and the table of contents keep large fixed corners in both themes, while buttons and labels follow the theme and turn square in the dark one.
 - The search and diagram dialogs differ in corners, in the size of the close button, and in how the page behind them is dimmed.
 - Code, key hints, and the dates in the article boxes use the browser's monospace font. Everything else uses the site font.

@@ -91,7 +91,7 @@
       <li>
         <a
           href={route("/blog")}
-          class:active={!selectedTag}
+          aria-current={!selectedTag ? "true" : undefined}
           class="flex justify-between py-2.5 text-base font-medium"
         >
           <span>{m.blog.allPosts}</span>
@@ -104,7 +104,7 @@
         <li>
           <a
             href={route("/blog", { query: { tag } })}
-            class:active={isSelected}
+            aria-current={isSelected ? "true" : undefined}
             class="flex justify-between py-2.5 text-base font-medium transition-colors"
           >
             <span>{tag}</span>
@@ -129,7 +129,7 @@
         <summary class="collapse-title text-lg font-bold">
           {#if selectedTag}
             {#each m.blog.selectedTagSummary(selectedTag, filteredPosts.length) as segment, i (i)}
-              {#if segment.type === "tag"}<span class="text-primary">
+              {#if segment.type === "tag"}<span class="text-emphasis">
                   {segment.value}
                 </span>{:else}{segment.value}{/if}
             {/each}
