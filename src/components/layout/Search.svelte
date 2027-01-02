@@ -361,7 +361,7 @@
                 <div class="flex flex-wrap items-center justify-center gap-2">
                   {#each suggestions as suggestion, i (suggestion.suggestion)}
                     <button
-                      class="link link-primary link-hover text-base font-normal"
+                      class="link link-hover text-emphasis text-base font-normal"
                       onclick={() => {
                         query = suggestion.suggestion;
                       }}

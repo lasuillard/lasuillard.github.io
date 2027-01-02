@@ -43,7 +43,7 @@
       </time>
     </div>
     <h2
-      class="group-hover:text-primary mb-2.5 text-lg leading-tight font-bold transition-colors sm:text-xl"
+      class="group-hover:text-emphasis mb-2.5 text-lg leading-tight font-bold transition-colors sm:text-xl"
     >
       <a href={postUrl}>{metadata.title}</a>
     </h2>

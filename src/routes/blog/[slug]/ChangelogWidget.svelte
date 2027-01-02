@@ -29,7 +29,7 @@
     <div class="flex items-center justify-between pr-6">
       <div class="flex items-center gap-2.5">
         <div
-          class="bg-primary/10 text-primary flex h-8 w-8 shrink-0 items-center justify-center rounded-md"
+          class="bg-primary/10 text-emphasis flex h-8 w-8 shrink-0 items-center justify-center rounded-md"
         >
           <Clock class="h-5 w-5" strokeWidth="2.25" />
         </div>
@@ -77,7 +77,7 @@
               </time>
               {#if i === 0}
                 <span
-                  class="badge badge-outline badge-sm text-primary font-bold"
+                  class="badge badge-outline badge-sm text-emphasis font-bold"
                   data-testid="changelog-latest-badge"
                 >
                   {m.changelog.latestBadge}

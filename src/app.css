@@ -14,6 +14,11 @@
 @custom-variant h-md (@media (min-height: 640px));
 @custom-variant h-lg (@media (min-height: 768px));
 
+/* Primary as a text color. The dark theme's primary is a dark gray for backgrounds, so its content color stands in. */
+@utility text-emphasis {
+  color: light-dark(var(--color-primary), var(--color-primary-content));
+}
+
 /* Site globals */
 @layer base {
   html {

@@ -63,7 +63,7 @@
   <div data-testid="toc-tree" class="text-left">
     <a
       class="block overflow-hidden py-1.5 text-sm text-ellipsis whitespace-nowrap transition-colors {isActive
-        ? 'text-primary font-bold'
+        ? 'text-emphasis font-bold'
         : 'text-base-content/70 hover:text-base-content'} {tagName === 'h1' ||
       tagName === 'h2'
         ? 'mt-2 text-base font-semibold'
