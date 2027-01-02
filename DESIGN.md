@@ -39,13 +39,13 @@ Use theme colors, which switch with the theme. A fixed color such as `text-gray-
 
 ## Layout
 
-| Page                                             | Content width | Narrow window                                 | Wide window                                  |
-| ------------------------------------------------ | ------------- | --------------------------------------------- | -------------------------------------------- |
-| [Home](./src/routes/+page.svelte)                | `max-w-200`   | One column of recent posts                    | Three columns from `md`                      |
-| [Post list](./src/routes/blog/+page.svelte)      | `max-w-7xl`   | Tags fold into one box above a single list    | Two columns from `md`, tag list from `xl`    |
-| [Article](./src/routes/blog/[slug]/+page.svelte) | `max-w-200`   | Smaller title and text                        | Larger title from `md` and text from `lg`    |
-| [Error](./src/routes/+error.svelte)              | None          | Status and message, centered below the header | Same                                         |
-| [Header](./src/components/layout/Header.svelte)  | `max-w-7xl`   | Menu button, which also holds the QR code     | Links from `md`, and the QR button from `sm` |
+| Page                                             | Content width  | Narrow window                                 | Wide window                                  |
+| ------------------------------------------------ | -------------- | --------------------------------------------- | -------------------------------------------- |
+| [Home](./src/routes/+page.svelte)                | `xl:max-w-200` | One column of recent posts                    | Three columns from `md`                      |
+| [Post list](./src/routes/blog/+page.svelte)      | `max-w-7xl`    | Tags fold into one box above a single list    | Two columns from `md`, tag list from `xl`    |
+| [Article](./src/routes/blog/[slug]/+page.svelte) | `lg:max-w-200` | Smaller title and text                        | Larger title from `md` and text from `lg`    |
+| [Error](./src/routes/+error.svelte)              | None           | Status and message, centered below the header | Same                                         |
+| [Header](./src/components/layout/Header.svelte)  | `max-w-7xl`    | Menu button, which also holds the QR code     | Links from `md`, and the QR button from `sm` |
 
 [+layout.svelte](./src/routes/+layout.svelte) owns the outer margins. A page does not add its own.
 
