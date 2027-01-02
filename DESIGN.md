@@ -97,7 +97,9 @@ These are not rules. Leave them alone unless the task is about them, and do not 
 **Design tool: Penpot.** Show and discuss mockups there. Comments on the mockup are the feedback.
 
 - A new page or dialog, or a change of layout, gets a mockup before code. Anything smaller goes straight to code, with the page before and after. Writing or editing a post needs neither.
-- The file `lasuillard.github.io UI` holds the current pages, drawn from the code, with a light and a dark theme. Switching the theme recolors the whole file. Copy a page to start a mockup and leave the original in place. Its tokens carry the theme's names, such as `base-200`.
+- The file `lasuillard.github.io UI` holds the current pages, drawn from the code, with a light and a dark theme. Switching the theme recolors the whole file. It is shared as a library, and each page in it is a component. Change it only when a page ships. Its tokens carry the theme's names, such as `base-200`.
+- Each piece of work gets its own file in the same project, named after its issue or topic, such as `#49 Search`. Connect it to `lasuillard.github.io UI`, take its tokens from there, place the closest page, and detach that copy before editing. The parts inside stay linked. Pull requests for one feature share a file. Use Penpot pages for alternatives within that work.
+- When two files change the same page, the one that ships first updates `lasuillard.github.io UI`. Redraw the other from it before continuing.
 - Draw each page once and check it in both themes. Draw a second version only when the layout differs between light and dark.
 - The code is the source of truth. Never change code to match an outdated drawing. The [end-to-end snapshots](./e2e/routes/) show the built light pages at three widths.
 - Each page carries the commit it was drawn from beside its name. Before copying one, list what has changed since:
